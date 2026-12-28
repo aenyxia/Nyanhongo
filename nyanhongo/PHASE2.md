@@ -1,6 +1,6 @@
 # NekoNihongo Phase 2 plan
 
-Covers Kanji Cards, Vocabulary and Daily Challenge. Plain HTML/CSS/JS, no build step. No app code has been written for this yet.
+Covers Kanji Cards, Vocabulary and Daily Challenge. Plain HTML/CSS/JS, no build step. Step 1 (spaced review) is done.
 
 ## Starting point (already exists, reuse it)
 
@@ -30,19 +30,20 @@ data.daily = null | { date:'YYYY-MM-DD', ids:[...], answers:{ id:true|false }, d
 
 ## Spaced review rules
 
-`js/srs.js` is pure logic: no DOM, and `today` is passed in.
+`js/review.js` is pure logic: no DOM, no saving. Kanji and vocabulary share it.
 
-- Boxes 1 to 6, with intervals of 1, 3, 7, 14, 30 and 60 days.
-- Correct on a new or due card: box + 1. Correct before it is due: counts in `seen`/`correct`, but box and due date stay the same, so cramming can't make a card "known".
-- Wrong: back to box 1, due tomorrow.
-- `known` means box 4 or higher, which takes four correct reviews on separate days. Opening or flipping a card changes nothing.
-- API: `NekoSRS.blank()`, `normalize(rec)`, `review(rec, correct, today)`, `queue(ids, records, today, newLimit)` (due cards first, oldest first, then new ones).
+- Levels (saved as `box`) 1 to 5, reviewed again after 1, 3, 7, 14 and 30 days. Level 0 is a new card.
+- Correct on a new or due card: up one level. Correct before it is due: counted in `seen`/`correct`, but the level and due date stay, so repeating a card the same day can't make it "known".
+- Wrong: back to level 1, due tomorrow.
+- `known` means level 4 (the 14-day level) or higher. Only a graded answer changes a card; opening or flipping it must not call `review()`.
+- Dates are local calendar days from `gamification.js`.
+- API: `NekoReview.blank()`, `normalize(rec)`, `isDue(rec, today)`, `review(rec, correct, today)` (returns a new record), `queue(ids, records, today, newLimit)` (due cards first, oldest first, then new ones).
 
 ## New files
 
 | File | Purpose |
 |---|---|
-| `js/srs.js` | Review scheduling |
+| `js/review.js` | Spaced review (done) |
 | `js/kanji-data-n5.js`, `js/kanji-data-n4.js` | 300 kanji (about 100 + 200) |
 | `js/kanji.js` | Kanji tab: home, filters, search, flip cards, review, results |
 | `js/vocab-data.js`, `js/vocab.js` | Words and the Vocabulary tab |
@@ -50,12 +51,12 @@ data.daily = null | { date:'YYYY-MM-DD', ids:[...], answers:{ id:true|false }, d
 | `js/daily.js` | Daily Challenge screens |
 | `js/quiz-view.js` | Shared multiple choice / typed / ordering renderer, moved out of grammar.js |
 | `css/cards.css` | Flip cards and lists |
-| `tests/` | All tests. The two existing ones move here (their header comments and `../js/` paths already assume it) |
+| `js/*-tests.js` | Tests, next to the code |
 
 ## Script load order
 
 ```
-storage, gamification, srs, quiz-engine, kana-keyboard,
+storage, gamification, review, quiz-engine, kana-keyboard,
 grammar-data, particle-data, conjugation, verb-data,
 kanji-data-n5, kanji-data-n4, vocab-data, daily-set, quiz-view,
 app,
@@ -66,7 +67,7 @@ Data and pure logic come before `app.js`, which renders immediately. Tab modules
 
 ## Saved-data changes (version 1 to 2)
 
-- `migrate()` adds `daily: null` and passes every `kanji`/`vocab` entry through `NekoSRS.normalize` (non-objects are dropped). Records for ids no longer in the content are kept.
+- `migrate()` adds `daily: null` and passes every `kanji`/`vocab` entry through `NekoReview.normalize` (non-objects are dropped). Records for ids no longer in the content are kept.
 - Every other field is untouched, so version 1 local data and export files load as before.
 - Before the first upgrade, copy the raw version 1 string to `nekonihongo:data:backup-v1`. Back up unreadable data the same way; today it is overwritten on the next save.
 - `importProgress` rejects files with `version` greater than 2, with a clear message.
@@ -75,10 +76,9 @@ Data and pure logic come before `app.js`, which renders immediately. Tab modules
 
 ## Tests
 
-Run with `node tests/<name>.js`. Same small `t()` harness as the existing tests, no dependencies, expected values typed by hand.
+Run with `node js/<name>-tests.js`. Same small `t()` harness as the existing tests, no dependencies, expected values typed by hand.
 
-- `srs-tests.js`: intervals, early review, wrong answer, month and year rollover, queue order.
-- `storage-tests.js`: a saved version 1 fixture (`tests/fixtures/progress-v1.json`) goes through load and import and keeps XP, streak, particle and verb stats; bad entries are handled; a newer version is rejected; the backup is written (with a stub `localStorage`).
+- `review-tests.js`: intervals, early review, wrong answer, month and year rollover, queue order. Also the saved data: a version 1 fixture (`js/fixtures/progress-v1.json`) goes through load and import and keeps XP, streak, particle and verb stats; bad entries are handled; a newer version is rejected; the backup is written (with a stub `localStorage`).
 - `content-tests.js`: unique ids, 300 kanji, required fields, readings are kana only, each example word contains its kanji, each sentence contains the word or kanji, vocab topics are known, enough distinct wrong choices.
 - `daily-tests.js`: same date gives the same set, different dates differ, the requested mix, no duplicates.
 - Manual browser pass after each step: desktop and 360px width, keyboard only, reload mid-quiz, import a version 1 export.
@@ -86,11 +86,10 @@ Run with `node tests/<name>.js`. Same small `t()` harness as the existing tests,
 ## Checklists
 
 ### 1. Spaced review
-- [ ] Move the two existing tests to `tests/`
-- [ ] Capture the version 1 fixture from the current app before changing storage
-- [ ] `srs.js` and `srs-tests.js`
-- [ ] Storage version 2, backup, `storage-tests.js`
-- [ ] Add `srs.js` to `index.html`
+- [x] Capture the version 1 fixture from the app before changing storage
+- [x] `review.js` and `review-tests.js`
+- [x] Storage version 2 and backup, tested in `review-tests.js`
+- [x] Add `review.js` to `index.html`
 
 ### 2. Kanji screens (with about 10 sample kanji)
 - [ ] `kanji.js`: home (due, new, known counts), level filter, search by kanji/reading/meaning, detail view
@@ -127,7 +126,7 @@ Run with `node tests/<name>.js`. Same small `t()` harness as the existing tests,
 ## Decisions needed (recommended default first)
 
 1. **Kanji grading:** self-grade on flip cards. Or also offer typed readings.
-2. **"Known" bar:** box 4 with the intervals above. Or faster or slower.
+2. **"Known" bar:** decided. Level 4 (14 days), intervals 1, 3, 7, 14 and 30.
 3. **XP:** 5 XP once per kanji or word when it first becomes known, plus the 20 XP session reward once per day. Or 5 XP per correct due review.
 4. **Kanji source:** written by Claude, N5 then N4 (JLPT lists are unofficial), with your spot check. Or import KANJIDIC2, which requires CC BY-SA attribution.
 5. **Vocabulary size:** about 200 words in 10 topics. Or another target and topic list.

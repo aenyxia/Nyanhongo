@@ -1,5 +1,5 @@
-// Conjugation tests. Run with:  node tests/conjugation-tests.js
-// (Or add <script src="tests/conjugation-tests.js"></script> after verb-data.js and read the browser console.)
+// Conjugation tests. Run with:  node js/conjugation-tests.js
+// (Or add <script src="js/conjugation-tests.js"></script> after verb-data.js and read the browser console.)
 // Expected answers below are typed by hand from Japanese grammar, NOT produced by the engine.
 const C = typeof require === 'function' ? require('../js/conjugation.js') : window.NekoConj;
 const V = (typeof require === 'function' ? require('../js/verb-data.js') : window.NekoVerbData).verbs;

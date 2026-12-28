@@ -1,4 +1,4 @@
-// Keyboard tests. Run with:  node tests/kana-keyboard-tests.js
+// Keyboard tests. Run with:  node js/kana-keyboard-tests.js
 const K = require('../js/kana-keyboard.js'), C = require('../js/conjugation.js'), V = require('../js/verb-data.js').verbs;
 let pass = 0, fail = 0;
 const t = (n, ok, x) => { if (ok) pass++; else { fail++; console.log('FAIL: ' + n + (x ? '  ' + x : '')); } };

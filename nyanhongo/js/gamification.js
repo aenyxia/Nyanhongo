@@ -120,6 +120,8 @@
   }
   const accuracy = m => (m && m.answered ? Math.round((m.correct / m.answered) * 100) : 0);
 
-  window.NekoGame = { CONFIG, dateKey, shiftKey, levelInfo, threshold, updateStreak, currentStreak,
+  const api = { CONFIG, dateKey, shiftKey, levelInfo, threshold, updateStreak, currentStreak,
     dayRecord, recordAnswer, recordSession, recordParticle, recordVerb, awardOnce, weekData, accuracy };
+  if (typeof window !== 'undefined') window.NekoGame = api;
+  if (typeof module !== 'undefined') module.exports = api;
 })();

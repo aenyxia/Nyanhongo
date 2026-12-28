@@ -1,7 +1,10 @@
 // Storage layer: the ONLY file that touches localStorage.
 (function () {
   const KEY = 'nekonihongo:data';
-  const VERSION = 1;
+  const VERSION = 2;
+  const BACKUP_V1 = KEY + ':backup-v1';           // the save as it was before the version 2 upgrade
+  const BACKUP_BAD = KEY + ':backup-unreadable';  // a save that could not be read
+  const review = () => typeof require === 'function' ? require('./review.js') : window.NekoReview;
 
   function defaults() {
     return {
@@ -14,15 +17,21 @@
       streak: { current: 0, best: 0, lastDate: null },
       activity: {},         // "YYYY-MM-DD": {questions, correct, sessions, xp, mods:{}}
       modules: {},          // per-module totals: {answered, correct, sessions}
-      kanji: {},            // filled in Phase 2
-      vocab: {},            // filled in Phase 2
+      kanji: {},            // kanji[char] = review record, see review.js
+      vocab: {},            // vocab[id] = review record
+      daily: null,          // today's Daily Challenge (Phase 2)
       particles: { stats: {}, mistakes: {} }, // stats[p]={seen,correct}; mistakes[questionId]={count,last}
       verbs: { stats: {}, mistakes: {} },     // stats[formId]={seen,correct}; mistakes['verb|form']={count,last}
       lastModule: null
     };
   }
 
-  // Add new versions here later: if (d.version < 2) { ...upgrade...; d.version = 2; }
+  const isObject = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  // Keep every record (even for content that no longer exists), but make each one well formed.
+  const records = map => Object.fromEntries(Object.entries(isObject(map) ? map : {})
+    .filter(([, r]) => isObject(r)).map(([id, r]) => [id, review().normalize(r)]));
+
+  // Fills in anything an older save is missing. Version 1 to 2 only adds fields.
   function migrate(d) {
     const base = defaults();
     const out = Object.assign(base, d);
@@ -30,18 +39,31 @@
     out.streak = Object.assign(base.streak, d.streak || {});
     out.particles = { stats: (d.particles && d.particles.stats) || {}, mistakes: (d.particles && d.particles.mistakes) || {} };
     out.verbs = { stats: (d.verbs && d.verbs.stats) || {}, mistakes: (d.verbs && d.verbs.mistakes) || {} };
+    out.kanji = records(d.kanji);
+    out.vocab = records(d.vocab);
+    out.daily = isObject(d.daily) ? d.daily : null;
     out.version = VERSION;
     return out;
   }
 
+  // Copy the raw save aside once. A failed backup (storage full) must not stop the app.
+  function backup(key, raw) {
+    try { if (localStorage.getItem(key) === null) localStorage.setItem(key, raw); }
+    catch (e) { console.warn('Could not back up.', e); }
+  }
+
   function loadUserData() {
+    let raw = null;
     try {
-      const raw = localStorage.getItem(KEY);
+      raw = localStorage.getItem(KEY);
       if (!raw) return defaults();
       const d = JSON.parse(raw);
-      return d && typeof d === 'object' ? migrate(d) : defaults();
+      if (!isObject(d)) throw new Error('Not a saved progress object');
+      if (!(d.version >= VERSION)) backup(BACKUP_V1, raw);
+      return migrate(d);
     } catch (e) {
       console.warn('Saved data unreadable, starting fresh.', e);
+      if (raw) backup(BACKUP_BAD, raw);
       return defaults();
     }
   }
@@ -62,13 +84,16 @@
     if (!d || d.app !== 'nekonihongo') return { ok: false, error: 'This is not a NekoNihongo progress file.' };
     if (typeof d.xp !== 'number' || d.xp < 0 || !d.activity || typeof d.activity !== 'object' || !d.profile)
       return { ok: false, error: 'The progress file is missing required data.' };
+    if (d.version > VERSION) return { ok: false, error: 'This file is from a newer version of the app.' };
     return { ok: true, data: migrate(d) };
   }
 
   function resetProgress() {
-    try { localStorage.removeItem(KEY); } catch (e) {}
+    try { [KEY, BACKUP_V1, BACKUP_BAD].forEach(k => localStorage.removeItem(k)); } catch (e) {}
     return defaults();
   }
 
-  window.NekoStorage = { loadUserData, saveUserData, exportProgress, importProgress, resetProgress };
+  const api = { loadUserData, saveUserData, exportProgress, importProgress, resetProgress };
+  if (typeof window !== 'undefined') window.NekoStorage = api;
+  if (typeof module !== 'undefined') module.exports = api;
 })();

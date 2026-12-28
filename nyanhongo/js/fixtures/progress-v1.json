@@ -1,0 +1,112 @@
+{
+  "app": "nekonihongo",
+  "version": 1,
+  "profile": {
+    "name": "Fixture",
+    "dailyGoal": 30,
+    "sessionLength": 10,
+    "sound": true,
+    "animations": true,
+    "furigana": true
+  },
+  "xp": 55,
+  "xpLog": [
+    {
+      "id": "answer",
+      "amount": 10,
+      "reason": "Correct answer (grammar)",
+      "date": "2026-12-28T04:02:20.140Z"
+    },
+    {
+      "id": "answer",
+      "amount": 10,
+      "reason": "Correct answer (particles)",
+      "date": "2026-12-28T04:02:20.150Z"
+    },
+    {
+      "id": "session:1798430540151",
+      "amount": 20,
+      "reason": "Finished session (particles)",
+      "date": "2026-12-28T04:02:20.155Z"
+    },
+    {
+      "id": "goal:2026-12-28",
+      "amount": 15,
+      "reason": "Daily goal reached",
+      "date": "2026-12-28T04:02:20.156Z"
+    }
+  ],
+  "claimed": {
+    "goal:2026-12-28": true
+  },
+  "streak": {
+    "current": 1,
+    "best": 1,
+    "lastDate": "2026-12-28"
+  },
+  "activity": {
+    "2026-12-28": {
+      "questions": 4,
+      "correct": 2,
+      "sessions": 1,
+      "xp": 55,
+      "mods": {
+        "grammar": true,
+        "particles": true,
+        "verbs": true
+      }
+    }
+  },
+  "modules": {
+    "grammar": {
+      "answered": 1,
+      "correct": 1,
+      "sessions": 0
+    },
+    "particles": {
+      "answered": 2,
+      "correct": 1,
+      "sessions": 1
+    },
+    "verbs": {
+      "answered": 1,
+      "correct": 0,
+      "sessions": 0
+    }
+  },
+  "kanji": {},
+  "vocab": {},
+  "particles": {
+    "stats": {
+      "は": {
+        "seen": 1,
+        "correct": 1
+      },
+      "が": {
+        "seen": 1,
+        "correct": 0
+      }
+    },
+    "mistakes": {
+      "p_02": {
+        "count": 1,
+        "last": "2026-12-28"
+      }
+    }
+  },
+  "verbs": {
+    "stats": {
+      "te": {
+        "seen": 1,
+        "correct": 0
+      }
+    },
+    "mistakes": {
+      "書く|te": {
+        "count": 1,
+        "last": "2026-12-28"
+      }
+    }
+  },
+  "lastModule": "particles"
+}
