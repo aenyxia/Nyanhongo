@@ -30,3 +30,19 @@
 .kj-detail .btn{align-self:center}
 @media (max-width:520px){.kj-grid{grid-template-columns:repeat(3,1fr)}.kj-big{font-size:5.5rem}.kj-keys{display:none}}
 .kj-ex .g-jp{text-wrap:balance}
+
+/* Vocabulary */
+.vo-modes{margin-top:16px}
+.vo-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.vo-row:last-child{border:0}
+.vo-word{font-size:1.25rem;font-weight:700;line-height:1.9}
+.vo-en{font-size:.92rem}
+.vo-state{font-size:.75rem;color:var(--text-secondary);text-transform:capitalize}
+.vo-state.due{color:var(--primary-dark);font-weight:800}
+.vo-star{border:0;background:none;font-size:1.4rem;line-height:1;color:var(--text-secondary);padding:6px 8px;border-radius:50%}
+.vo-star.on{color:#D99A00}
+.vo-big{font-size:3.6rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.vo-prompt{font-size:2.4rem;line-height:1.8}
+.vo-reading{font-size:1.4rem}
+rt{font-size:.55em;font-weight:400}
+@media (max-width:520px){.vo-row{grid-template-columns:minmax(0,1fr) auto auto}.vo-en{grid-column:1;grid-row:2}.vo-big{font-size:2.8rem}}

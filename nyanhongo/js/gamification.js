@@ -1,7 +1,7 @@
 // Game rules: XP, levels, streaks, activity records. No DOM code here.
 (function () {
   const CONFIG = {
-    rewards: { correct: 10, session: 20, daily: 30, kanji: 5, goal: 15 },
+    rewards: { correct: 10, session: 20, daily: 30, kanji: 5, vocab: 5, goal: 15 },
     levelThresholds: [0, 100, 250, 500, 800, 1200], // XP needed for levels 1..6
     levelGrowth: 100                                 // beyond level 6, each gap grows by this much
   };
