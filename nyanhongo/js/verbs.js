@@ -104,6 +104,12 @@
       if (z.left <= 0) finish();
     }, 1000);
   }
+  // Leaving the tab ends a running timed challenge. Answers already given are saved.
+  function leave() {
+    if (!tick) return;
+    stopTimer();
+    if (st.quiz && !st.quiz.done) { st.screen = 'home'; NekoApp.toast('Timed challenge stopped.'); }
+  }
   function start(mode, qs, keep) {
     if (!qs.length) return NekoApp.toast('No questions available yet.', 'err');
     stopTimer();
@@ -176,5 +182,5 @@
     else if (st.quiz.answered && e.target.tagName !== 'BUTTON') { e.preventDefault(); next(); }
   });
 
-  window.NekoVerbs = { view, mkQ };
+  window.NekoVerbs = { view, mkQ, leave };
 })();

@@ -19,7 +19,7 @@
       modules: {},          // per-module totals: {answered, correct, sessions}
       kanji: {},            // kanji[char] = review record, see review.js
       vocab: {},            // vocab[id] = review record
-      daily: null,          // today's Daily Challenge (Phase 2)
+      daily: null,          // today's Daily Challenge, see daily-set.js
       particles: { stats: {}, mistakes: {} }, // stats[p]={seen,correct}; mistakes[questionId]={count,last}
       verbs: { stats: {}, mistakes: {} },     // stats[formId]={seen,correct}; mistakes['verb|form']={count,last}
       lastModule: null

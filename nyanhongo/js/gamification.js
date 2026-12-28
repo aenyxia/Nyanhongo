@@ -103,6 +103,15 @@
     else { const m = v.mistakes[qid] || (v.mistakes[qid] = { count: 0, last: null }); m.count++; m.last = dateKey(); }
   }
 
+  // Reward ids that end in a date can never be earned again once that day is long past, so drop them.
+  function pruneClaimed(data, today = dateKey()) {
+    const cutoff = shiftKey(today, -30);
+    Object.keys(data.claimed).forEach(id => {
+      const m = /(\d{4}-\d{2}-\d{2})$/.exec(id);
+      if (m && m[1] < cutoff) delete data.claimed[id];
+    });
+  }
+
   // ---- Stats for charts ----
   function weekData(data) {
     const out = [], today = dateKey();
@@ -121,7 +130,7 @@
   const accuracy = m => (m && m.answered ? Math.round((m.correct / m.answered) * 100) : 0);
 
   const api = { CONFIG, dateKey, shiftKey, levelInfo, threshold, updateStreak, currentStreak,
-    dayRecord, recordAnswer, recordSession, recordParticle, recordVerb, awardOnce, weekData, accuracy };
+    dayRecord, recordAnswer, recordSession, recordParticle, recordVerb, awardOnce, pruneClaimed, weekData, accuracy };
   if (typeof window !== 'undefined') window.NekoGame = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

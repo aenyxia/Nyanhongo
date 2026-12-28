@@ -58,6 +58,7 @@
     return `<div class="panel g-result"><h2>${r.pct >= 80 ? 'Great work!' : r.pct >= 50 ? 'Nice try!' : 'Keep practicing!'}</h2>
       <div class="g-score">${r.correct} / ${r.total}</div>
       <div class="row"><span class="chip"><small>Accuracy</small>${r.pct}%</span><span class="chip"><small>Correct</small>${r.correct}</span><span class="chip"><small>Incorrect</small>${r.wrong}</span><span class="chip"><small>XP earned</small>+${z.xp}</span></div>
+      ${z.xp === 0 ? '<p class="note">No new XP: each question and each session type pays XP once per day.</p>' : ''}
       ${miss ? `<h3 style="margin-top:20px">Review your mistakes</h3>${miss}` : '<p>No mistakes. Perfect!</p>'}
       <div class="row" style="margin-top:18px"><button class="btn primary" data-g="retry">Retry</button><button class="btn ghost" data-g="back">Back to library</button></div></div>`;
   }
@@ -66,8 +67,8 @@
   }
 
   // ---------- quiz flow ----------
-  function start(pool) {
-    st.quiz = { pool, s: NekoQuiz.createSession(pool), answered: null, picked: [], xpStart: D().xp, xp: 0 };
+  function start(mode, pool) {
+    st.quiz = { mode, pool, s: NekoQuiz.createSession(pool), answered: null, picked: [], xpStart: D().xp, xp: 0 };
     st.screen = 'quiz'; show();
   }
   function submit(resp) {
@@ -76,13 +77,22 @@
     const q = z.s.questions[z.s.index], ok = NekoQuiz.evaluate(q, resp);
     NekoQuiz.record(z.s, q, resp, ok);
     z.answered = { response: resp, correct: ok };
-    NekoApp.mutate(() => NekoGame.recordAnswer(D(), 'grammar', ok));
+    NekoApp.mutate(() => {
+      const d = D(), G = NekoGame;
+      if (ok) G.awardOnce(d, 'gq:' + q.id + ':' + G.dateKey(), G.CONFIG.rewards.correct, 'Correct grammar answer'); // once per question per day
+      G.recordAnswer(d, 'grammar', ok, false);
+    });
   }
   function next() {
     const z = st.quiz;
     if (z.s.index + 1 < z.s.questions.length) { z.s.index++; z.answered = null; z.picked = []; return show(); }
     st.screen = 'result';
-    NekoApp.mutate(() => { NekoGame.recordSession(D(), 'grammar'); z.xp = D().xp - z.xpStart; });
+    NekoApp.mutate(() => {
+      const d = D(), G = NekoGame;
+      G.awardOnce(d, 'gsess:' + z.mode + ':' + G.dateKey(), G.CONFIG.rewards.session, 'Grammar session: ' + z.mode); // once per mode per day
+      G.recordSession(d, 'grammar', false);
+      z.xp = d.xp - z.xpStart;
+    });
     window.scrollTo(0, 0);
   }
 
@@ -95,9 +105,9 @@
       case 'open': st.lessonId = b.dataset.id; st.screen = 'lesson'; return show();
       case 'back': st.screen = 'library'; return show();
       case 'cat': st.cat = b.dataset.v; return NekoApp.render();
-      case 'practice': return start(Q.filter(x => x.lessonId === b.dataset.id));
-      case 'mixed': return start(NekoQuiz.shuffle(Q).slice(0, Math.min(Q.length, D().profile.sessionLength)));
-      case 'retry': return start(z.pool);
+      case 'practice': return start(b.dataset.id, Q.filter(x => x.lessonId === b.dataset.id));
+      case 'mixed': return start('mixed', NekoQuiz.shuffle(Q).slice(0, Math.min(Q.length, D().profile.sessionLength)));
+      case 'retry': return start(z.mode, z.pool);
       case 'pick': return submit(q.options[i]);
       case 'tile': z.picked.push(i); return NekoApp.render();
       case 'untile': z.picked = z.picked.filter(x => x !== i); return NekoApp.render();

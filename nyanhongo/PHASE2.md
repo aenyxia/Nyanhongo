@@ -1,6 +1,6 @@
 # NekoNihongo Phase 2 plan
 
-Covers Kanji Cards, Vocabulary and Daily Challenge. Plain HTML/CSS/JS, no build step. Steps 1 (spaced review), 2 (kanji screens) 3 (kanji content), 4 (vocabulary) and 5 (Daily Challenge) are done.
+Covers Kanji Cards, Vocabulary and Daily Challenge. Plain HTML/CSS/JS, no build step. Steps 1 (spaced review), 2 (kanji screens) 3 (kanji content), 4 (vocabulary), 5 (Daily Challenge) and 6 (cleanup) are done.
 
 ## Starting point (already exists, reuse it)
 
@@ -81,7 +81,8 @@ Run with `node js/<name>-tests.js`. Same small `t()` harness as the existing tes
 - `review-tests.js`: intervals, early review, wrong answer, month and year rollover, queue order. Also the saved data: a version 1 fixture (`js/fixtures/progress-v1.json`) goes through load and import and keeps XP, streak, particle and verb stats; bad entries are handled; a newer version is rejected; the backup is written (with a stub `localStorage`).
 - `kanji-data-tests.js`: unique ids, 300 kanji, required fields, readings are kana and fit the writing, each word and sentence contains its kanji.
 - `vocab-data-tests.js` (step 4): unique ids, required fields, known topics, enough distinct wrong choices.
-- `daily-tests.js`: same date gives the same set, different dates differ, the requested mix, no duplicates.
+- `daily-tests.js`: same date gives the same set and option order, different dates differ, the requested mix, no duplicates, bonus once per date.
+- `gamification-tests.js`: old reward keys are pruned.
 - Manual browser pass after each step: desktop and 360px width, keyboard only, reload mid-quiz, import a version 1 export.
 
 ## Checklists
@@ -124,11 +125,11 @@ Run with `node js/<name>-tests.js`. Same small `t()` harness as the existing tes
 - [x] Also update particle, verb, kanji and vocab stats; bonus once per date (`daily:DATE`); finishing after midnight counts for the set's date
 
 ### 6. Cleanup
-- [ ] Remove `viewModule`, the XP test buttons, the "Phase 2" tags and the "coming" texts
-- [ ] Replace the `render()` ternary chain with a view lookup
-- [ ] Prune dated `claimed` keys older than 30 days
-- [ ] Stop the Verb Lab timer when leaving the tab
-- [ ] All tests, full manual pass, version 1 import once more
+- [x] Remove `viewModule`, the XP test buttons, the "Phase 2" tags and the "coming" texts
+- [x] Replace the `render()` ternary chain with a view lookup
+- [x] Prune dated `claimed` keys older than 30 days
+- [x] Stop the Verb Lab timer when leaving the tab
+- [x] All tests, full manual pass, version 1 import once more
 
 ## Decisions needed (recommended default first)
 
@@ -139,4 +140,4 @@ Run with `node js/<name>-tests.js`. Same small `t()` harness as the existing tes
 5. **Vocabulary size:** decided. 200 words, 25 in each of 8 topics.
 6. **Vocabulary modes:** decided. The four in step 4.
 7. **Daily Challenge:** built as 10 questions, 30 XP for finishing at any score, no per-question XP.
-8. **Grammar XP:** today it pays on every repeat, unlike particles and verbs. Make it once per question per day during cleanup. Or leave it.
+8. **Grammar XP:** done. Once per question per day, and the session reward once per lesson or mixed quiz per day.

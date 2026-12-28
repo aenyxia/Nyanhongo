@@ -7,9 +7,9 @@
   const APP_NAME = 'NekoNihongo';
 
   const MODS = {
-    particles: { label: 'Particle Practice', jp: 'は', color: 'var(--secondary)', dark: true, desc: 'Pick the right は, が, を, に, で…', coming: 'Fill-in-the-particle quizzes with explanations, comparison mode and mistake review.' },
-    grammar:   { label: 'Grammar Practice', jp: '文', color: 'var(--primary)', dark: true, desc: 'JLPT N4 patterns with examples and quizzes.', coming: 'Grammar lessons by category plus the quiz engine (multiple choice, fill-in, ordering).' },
-    verbs:     { label: 'Verb Conjugation', jp: '動', color: 'var(--accent-blue)', desc: 'Godan, ichidan and irregular verbs.', coming: 'A rule-based conjugation engine with hints, timed mode and a reference table.' },
+    particles: { label: 'Particle Practice', jp: 'は', color: 'var(--secondary)', dark: true, desc: 'Pick the right は, が, を, に, で…' },
+    grammar:   { label: 'Grammar Practice', jp: '文', color: 'var(--primary)', dark: true, desc: 'JLPT N4 patterns with examples and quizzes.' },
+    verbs:     { label: 'Verb Conjugation', jp: '動', color: 'var(--accent-blue)', desc: 'Godan, ichidan and irregular verbs.' },
     kanji:     { label: 'Kanji Flashcards', jp: '漢', color: 'var(--accent-yellow)', desc: 'Flip cards with readings and sentences.' },
     vocab:     { label: 'Vocabulary', jp: '語', color: 'var(--accent-green)', desc: 'Everyday words by topic.' },
     daily:     { label: 'Daily Challenge', jp: '毎', color: 'linear-gradient(135deg,var(--secondary),var(--primary))', dark: true, desc: 'A fresh mixed set every day.' }
@@ -22,6 +22,7 @@
   const PLAN = ['particles', 'grammar', 'verbs', 'kanji', 'vocab', 'daily'];
 
   let data = S.loadUserData();
+  G.pruneClaimed(data);
   let view = 'home';
   let chartMetric = 'questions';
 
@@ -36,6 +37,7 @@
     <path d="M46 63h8l-4 5Z" fill="#F36DBB"/><path d="M50 68q-5 7-10 3M50 68q5 7 10 3" stroke="#292536" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
 
   // ---------- helpers ----------
+  const days = n => n + (n === 1 ? ' day' : ' days');
   function toast(msg, kind) {
     const t = document.createElement('div');
     t.className = 'toast ' + (kind || '');
@@ -76,7 +78,7 @@
       <div class="chips">
         <div class="chip"><small>Level</small>${lv.level}</div>
         <div class="chip"><small>XP</small>${lv.xp}</div>
-        <div class="chip"><small>Streak</small>${streak} day${streak === 1 ? '' : 's'}</div>
+        <div class="chip"><small>Streak</small>${days(streak)}</div>
         <div class="lvl" title="${lv.toNext} XP to level ${lv.level + 1}"><div class="xpbar"><i style="width:${lv.pct}%"></i></div>${lv.toNext} XP to Level ${lv.level + 1}</div>
         <button class="btn ghost" data-go="settings">Profile</button>
       </div>`;
@@ -124,18 +126,8 @@
     const deck = NekoKanjiData.kanji, known = deck.filter(k => data.kanji[k.id] && data.kanji[k.id].status === 'known').length;
     const list = NekoVocabData.words, words = list.filter(w => data.vocab[w.id] && data.vocab[w.id].status === 'known').length;
     const rows = [['Overall accuracy', t.acc + '%'], ['Grammar accuracy', acc('grammar')], ['Particle accuracy', acc('particles')],
-      ['Verb accuracy', acc('verbs')], ['Kanji known', known + ' / ' + deck.length], ['Vocabulary known', words + ' / ' + list.length], ['Best streak', data.streak.best + ' days'], ['Total XP', data.xp]];
+      ['Verb accuracy', acc('verbs')], ['Kanji known', known + ' / ' + deck.length], ['Vocabulary known', words + ' / ' + list.length], ['Best streak', days(data.streak.best)], ['Total XP', data.xp]];
     return `<div class="panel"><h2 style="margin-bottom:8px">Stats</h2>${rows.map(([a, b]) => `<div class="stat-row"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
-  }
-  function viewModule(id) {
-    const m = MODS[id];
-    return `<div class="panel"><h2>${m.label} <span class="tag">Phase 2</span></h2>
-      <p>${m.coming}</p><p class="note">This lesson isn't built yet. Use the buttons below to test XP, levels, streaks and the weekly chart.</p>
-      <div class="row">
-        <button class="btn primary" data-sim="correct" data-mod="${id}">Answer correct (+${G.CONFIG.rewards.correct} XP)</button>
-        <button class="btn ghost" data-sim="wrong" data-mod="${id}">Answer wrong</button>
-        <button class="btn ghost" data-sim="session" data-mod="${id}">Finish session (+${G.CONFIG.rewards.session} XP)</button>
-      </div></div>`;
   }
   function viewProgress() {
     const t = totals();
@@ -148,9 +140,9 @@
       <div class="stat-row"><span>Study sessions</span><b>${t.sessions}</b></div>
       <div class="stat-row"><span>Questions answered</span><b>${t.answered}</b></div>
       <div class="stat-row"><span>Overall accuracy</span><b>${t.acc}%</b></div>
-      <div class="stat-row"><span>Current streak</span><b>${G.currentStreak(data)} days</b></div>
+      <div class="stat-row"><span>Current streak</span><b>${days(G.currentStreak(data))}</b></div>
       <div class="stat-row"><span>Total XP</span><b>${data.xp}</b></div>
-      <p class="note">Kanji become known through spaced review. Opening a card never counts.</p></div>
+      <p class="note">Kanji and words become known through spaced review. Opening a card never counts.</p></div>
       <div class="panel"><h2 style="margin-bottom:12px">By activity</h2>${rows}</div></div>
       <div style="margin-top:16px">${chartPanel()}</div>`;
   }
@@ -171,15 +163,22 @@
   }
 
   // ---------- render + routing ----------
+  // Tab modules load after this file, so they are looked up when drawn.
+  const VIEWS = {
+    home: viewHome, progress: viewProgress, settings: viewSettings,
+    grammar: () => NekoGrammar.view(), particles: () => NekoParticles.view(), verbs: () => NekoVerbs.view(),
+    kanji: () => NekoKanji.view(), vocab: () => NekoVocab.view(), daily: () => NekoDaily.view()
+  };
   function render() {
     document.body.classList.toggle('no-anim', !data.profile.animations);
     $('#brandMascot').innerHTML = mascot();
     $('#brandName').textContent = APP_NAME;
     document.title = APP_NAME;
     renderNav(); renderTopbar();
-    $('#view').innerHTML = view === 'home' ? viewHome() : view === 'progress' ? viewProgress() : view === 'settings' ? viewSettings() : view === 'grammar' && window.NekoGrammar ? NekoGrammar.view() : view === 'particles' && window.NekoParticles ? NekoParticles.view() : view === 'verbs' && window.NekoVerbs ? NekoVerbs.view() : view === 'kanji' && window.NekoKanji ? NekoKanji.view() : view === 'vocab' && window.NekoVocab ? NekoVocab.view() : view === 'daily' && window.NekoDaily ? NekoDaily.view() : viewModule(view);
+    $('#view').innerHTML = VIEWS[view]();
   }
   function go(id) {
+    if (view === 'verbs' && id !== 'verbs') NekoVerbs.leave();
     view = id;
     if (MODS[id]) { data.lastModule = id; S.saveUserData(data); }
     closeMenu(); render(); window.scrollTo(0, 0);
@@ -191,13 +190,6 @@
     const goBtn = e.target.closest('[data-go]');
     if (goBtn) return go(goBtn.dataset.go);
 
-    const sim = e.target.closest('[data-sim]');
-    if (sim) {
-      const mod = sim.dataset.mod, kind = sim.dataset.sim;
-      if (kind === 'session') { mutate(() => G.recordSession(data, mod)); toast('+' + G.CONFIG.rewards.session + ' XP for finishing a session'); }
-      else { mutate(() => G.recordAnswer(data, mod, kind === 'correct')); toast(kind === 'correct' ? '+' + G.CONFIG.rewards.correct + ' XP' : 'Not quite. Try again!', kind === 'correct' ? '' : 'err'); }
-      return;
-    }
     const act = e.target.closest('[data-act]');
     if (!act) return;
     if (act.dataset.act === 'export') {
@@ -232,7 +224,7 @@
     reader.onload = () => {
       const r = S.importProgress(String(reader.result));
       if (!r.ok) return toast(r.error, 'err');
-      data = r.data; S.saveUserData(data); render(); toast('Progress imported');
+      data = r.data; G.pruneClaimed(data); S.saveUserData(data); render(); toast('Progress imported');
     };
     reader.onerror = () => toast('Could not read that file.', 'err');
     reader.readAsText(file);
