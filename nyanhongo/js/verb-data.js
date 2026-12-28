@@ -20,23 +20,21 @@
     ['泳ぐ', 'およぐ', 'to swim', 'g'], ['急ぐ', 'いそぐ', 'to hurry', 'g'],
     ['話す', 'はなす', 'to speak', 'g'], ['貸す', 'かす', 'to lend', 'g'], ['返す', 'かえす', 'to return (an item)', 'g'], ['出す', 'だす', 'to take out / to submit', 'g'],
     ['ある', 'ある', 'to exist (things)', 'g', { ex: 'aru', skip: ['potential', 'volitional', 'nakuteMoIi', 'nakereba'], note: 'ある is irregular in the negative (ない), and it has no potential form.' }],
-    ['食べる', 'たべる', 'to eat', 'i'], ['見る', 'みる', 'to see / to watch', 'i'], ['起きる', 'おきる', 'to wake up', 'i'], ['寝る', 'ねる', 'to sleep', 'i'],
+    ['食べる', 'たべる', 'to eat', 'i'], ['見る', 'みる', 'to see / to watch', 'i'], ['起きる', 'おきる', 'to wake up / to happen', 'i'], ['寝る', 'ねる', 'to sleep', 'i'],
     ['着る', 'きる', 'to wear', 'i', { note: '着る (ichidan) and 切る (godan) are both read きる but conjugate differently.' }],
     ['出る', 'でる', 'to go out / to leave', 'i'], ['教える', 'おしえる', 'to teach', 'i'], ['覚える', 'おぼえる', 'to remember', 'i'],
     ['借りる', 'かりる', 'to borrow', 'i'], ['降りる', 'おりる', 'to get off', 'i'], ['考える', 'かんがえる', 'to think', 'i'],
     ['開ける', 'あける', 'to open (something)', 'i'], ['閉める', 'しめる', 'to close (something)', 'i'], ['忘れる', 'わすれる', 'to forget', 'i'],
     ['する', 'する', 'to do', 'x'], ['来る', 'くる', 'to come', 'x', { note: '来る keeps the kanji 来 but the reading changes: き, こ or く.' }],
-    ['勉強する', 'べんきょうする', 'to study', 'x'], ['掃除する', 'そうじする', 'to clean', 'x']
+    ['勉強する', 'べんきょうする', 'to study', 'x'], ['掃除する', 'そうじする', 'to clean', 'x'],
 
-    // Add these items to your `raw` array:
+    // More verbs
 
     // Godan verbs (u-verbs)
     ['洗う', 'あらう', 'to wash', 'g'],
     ['払う', 'はらう', 'to pay', 'g'],
-    ['手伝う', 'てつだう', 'to help', 'g'],
     ['貰う', 'もらう', 'to receive', 'g'],
     ['勝つ', 'かつ', 'to win', 'g'],
-    ['手伝う', 'てつだう', 'to help', 'g'],
     ['終わる', 'おわる', 'to finish / to end', 'g'],
     ['始まる', 'はじまる', 'to start (intransitive)', 'g'],
     ['売る', 'うる', 'to sell', 'g'],
@@ -80,11 +78,9 @@
     ['届ける', 'とどける', 'to deliver', 'i'],
     ['極める', 'きわめる', 'to master', 'i'],
     ['始める', 'はじめる', 'to start (something)', 'i'],
-    ['借りる', 'かりる', 'to borrow', 'i'],
-    ['落つる', 'おちる', 'to fall / to drop (intransitive)', 'i'],
-    ['足る', 'たりる', 'to be sufficient', 'i'],
+    ['落ちる', 'おちる', 'to fall / to drop (intransitive)', 'i'],
+    ['足りる', 'たりる', 'to be sufficient', 'i'],
     ['信じる', 'しんじる', 'to believe', 'i'],
-    ['起きる', 'おきる', 'to happen / to wake up', 'i'],
     ['褒める', 'ほめる', 'to praise', 'i'],
 
     // Compound Suru Verbs (x-verbs)
