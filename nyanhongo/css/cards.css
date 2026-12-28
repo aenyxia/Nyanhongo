@@ -1,0 +1,32 @@
+/* Kanji cards. Uses the variables from style.css. */
+.kj-levels,.kj-filters{margin:12px 0}
+.kj-queue{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.kj-queue span{background:#fff;border:1px solid var(--border);border-radius:var(--radius-small);padding:4px 10px;font-size:1.3rem}
+.kj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.kj-tile{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid var(--border);border-radius:var(--radius-medium);padding:10px 6px;color:var(--text-primary);min-width:0;transition:border-color .2s,transform .15s}
+.kj-tile:hover{border-color:var(--primary);transform:translateY(-2px)}
+.kj-tile.due{border-color:var(--secondary)}
+.kj-tile.known{border-color:var(--success);background:#EEF9F1}
+.kj-char{font-size:2.2rem;font-weight:700;line-height:1.2}
+.kj-gloss{font-size:.8rem;font-weight:700}
+.kj-state{font-size:.7rem;color:var(--text-secondary);text-transform:capitalize}
+
+.kj-card{background:#fff;border:2px solid var(--border);border-radius:var(--radius-large);min-height:260px;display:grid;cursor:pointer;margin-bottom:14px}
+.kj-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;animation:kj-flip .25s ease-out}
+@keyframes kj-flip{from{transform:rotateY(90deg)}}
+.kj-big{font-size:6.5rem;font-weight:700;line-height:1.15}
+.kj-mid{font-size:3.2rem;font-weight:700;line-height:1.15}
+.kj-meaning{font-size:1.4rem;font-weight:800;color:var(--primary-dark)}
+.kj-readings{display:grid;grid-template-columns:auto auto;gap:4px 14px;margin:0;justify-content:center;text-align:left}
+.kj-readings dt{font-weight:800;color:var(--text-secondary)}
+.kj-readings dd{margin:0}
+.kj-ex{width:100%;border-top:1px solid var(--border);padding-top:10px;line-height:1.7}
+.kj-word{font-size:1.5rem;font-weight:700}
+.kj-ex rt{font-size:.55em;font-weight:400}
+.kj-actions{justify-content:center}
+.kj-actions .btn{min-width:120px}
+.kj-keys{text-align:center;margin:10px 0 0}
+.kj-detail{max-width:760px;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.kj-detail .btn{align-self:center}
+@media (max-width:520px){.kj-grid{grid-template-columns:repeat(3,1fr)}.kj-big{font-size:5.5rem}.kj-keys{display:none}}
+.kj-ex .g-jp{text-wrap:balance}

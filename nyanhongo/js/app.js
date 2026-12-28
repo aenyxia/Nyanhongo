@@ -10,7 +10,7 @@
     particles: { label: 'Particle Practice', jp: 'は', color: 'var(--secondary)', dark: true, desc: 'Pick the right は, が, を, に, で…', coming: 'Fill-in-the-particle quizzes with explanations, comparison mode and mistake review.' },
     grammar:   { label: 'Grammar Practice', jp: '文', color: 'var(--primary)', dark: true, desc: 'JLPT N4 patterns with examples and quizzes.', coming: 'Grammar lessons by category plus the quiz engine (multiple choice, fill-in, ordering).' },
     verbs:     { label: 'Verb Conjugation', jp: '動', color: 'var(--accent-blue)', desc: 'Godan, ichidan and irregular verbs.', coming: 'A rule-based conjugation engine with hints, timed mode and a reference table.' },
-    kanji:     { label: 'Kanji Flashcards', jp: '漢', color: 'var(--accent-yellow)', desc: '300 kanji with readings and sentences.', coming: 'The 300-kanji deck, flip cards, filters, search and spaced review.' },
+    kanji:     { label: 'Kanji Flashcards', jp: '漢', color: 'var(--accent-yellow)', desc: 'Flip cards with readings and sentences.' },
     vocab:     { label: 'Vocabulary', jp: '語', color: 'var(--accent-green)', desc: 'Everyday words by topic.', coming: 'Topic-based vocabulary with four practice modes and bookmarks.' },
     daily:     { label: 'Daily Challenge', jp: '毎', color: 'linear-gradient(135deg,var(--secondary),var(--primary))', dark: true, desc: 'A fresh mixed set every day.', coming: 'A date-seeded mixed quiz with a one-time bonus reward.' }
   };
@@ -121,10 +121,10 @@
   }
   function statsPanel() {
     const t = totals(), acc = id => G.accuracy(data.modules[id]) + '%';
-    const known = Object.values(data.kanji).filter(k => k.status === 'known').length;
+    const deck = NekoKanjiData.kanji, known = deck.filter(k => data.kanji[k.id] && data.kanji[k.id].status === 'known').length;
     const words = Object.values(data.vocab).filter(v => v.status === 'known').length;
     const rows = [['Overall accuracy', t.acc + '%'], ['Grammar accuracy', acc('grammar')], ['Particle accuracy', acc('particles')],
-      ['Verb accuracy', acc('verbs')], ['Kanji known', known + ' / 300'], ['Vocabulary known', words], ['Best streak', data.streak.best + ' days'], ['Total XP', data.xp]];
+      ['Verb accuracy', acc('verbs')], ['Kanji known', known + ' / ' + deck.length], ['Vocabulary known', words], ['Best streak', data.streak.best + ' days'], ['Total XP', data.xp]];
     return `<div class="panel"><h2 style="margin-bottom:8px">Stats</h2>${rows.map(([a, b]) => `<div class="stat-row"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
   }
   function viewModule(id) {
@@ -150,7 +150,7 @@
       <div class="stat-row"><span>Overall accuracy</span><b>${t.acc}%</b></div>
       <div class="stat-row"><span>Current streak</span><b>${G.currentStreak(data)} days</b></div>
       <div class="stat-row"><span>Total XP</span><b>${data.xp}</b></div>
-      <p class="note">Mastery tracking (spaced review) arrives with the flashcards in Phase 2. Opening a card will never count as mastery.</p></div>
+      <p class="note">Kanji become known through spaced review. Opening a card never counts.</p></div>
       <div class="panel"><h2 style="margin-bottom:12px">By activity</h2>${rows}</div></div>
       <div style="margin-top:16px">${chartPanel()}</div>`;
   }
@@ -162,7 +162,7 @@
       <label class="field">Session length (questions)<input type="number" min="5" max="50" data-setting="sessionLength" value="${p.sessionLength}"></label>
       <label class="check"><input type="checkbox" data-setting="sound" ${p.sound ? 'checked' : ''}>Sound effects <span class="note">(saved; sounds come later)</span></label>
       <label class="check"><input type="checkbox" data-setting="animations" ${p.animations ? 'checked' : ''}>Animations</label>
-      <label class="check"><input type="checkbox" data-setting="furigana" ${p.furigana ? 'checked' : ''}>Show furigana <span class="note">(used once lessons exist)</span></label></div>
+      <label class="check"><input type="checkbox" data-setting="furigana" ${p.furigana ? 'checked' : ''}>Show furigana <span class="note">(readings for Japanese words and sentences)</span></label></div>
       <div class="panel"><h2 style="margin-bottom:8px">Your data</h2>
       <p class="note">Everything is stored only in this browser. Nothing is sent anywhere.</p>
       <div class="row"><button class="btn primary" data-act="export">Export progress</button>
@@ -177,7 +177,7 @@
     $('#brandName').textContent = APP_NAME;
     document.title = APP_NAME;
     renderNav(); renderTopbar();
-    $('#view').innerHTML = view === 'home' ? viewHome() : view === 'progress' ? viewProgress() : view === 'settings' ? viewSettings() : view === 'grammar' && window.NekoGrammar ? NekoGrammar.view() : view === 'particles' && window.NekoParticles ? NekoParticles.view() : view === 'verbs' && window.NekoVerbs ? NekoVerbs.view() : viewModule(view);
+    $('#view').innerHTML = view === 'home' ? viewHome() : view === 'progress' ? viewProgress() : view === 'settings' ? viewSettings() : view === 'grammar' && window.NekoGrammar ? NekoGrammar.view() : view === 'particles' && window.NekoParticles ? NekoParticles.view() : view === 'verbs' && window.NekoVerbs ? NekoVerbs.view() : view === 'kanji' && window.NekoKanji ? NekoKanji.view() : viewModule(view);
   }
   function go(id) {
     view = id;

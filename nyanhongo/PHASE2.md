@@ -1,6 +1,6 @@
 # NekoNihongo Phase 2 plan
 
-Covers Kanji Cards, Vocabulary and Daily Challenge. Plain HTML/CSS/JS, no build step. Step 1 (spaced review) is done.
+Covers Kanji Cards, Vocabulary and Daily Challenge. Plain HTML/CSS/JS, no build step. Steps 1 (spaced review) and 2 (kanji screens) are done.
 
 ## Starting point (already exists, reuse it)
 
@@ -44,8 +44,9 @@ data.daily = null | { date:'YYYY-MM-DD', ids:[...], answers:{ id:true|false }, d
 | File | Purpose |
 |---|---|
 | `js/review.js` | Spaced review (done) |
-| `js/kanji-data-n5.js`, `js/kanji-data-n4.js` | 300 kanji (about 100 + 200) |
-| `js/kanji.js` | Kanji tab: home, filters, search, flip cards, review, results |
+| `js/kanji-data.js` | 20 sample kanji (done) |
+| `js/kanji-data-n5.js`, `js/kanji-data-n4.js` | 300 kanji (about 100 + 200); replace the sample |
+| `js/kanji.js` | Kanji tab: home, filters, search, flip cards, review, results (done) |
 | `js/vocab-data.js`, `js/vocab.js` | Words and the Vocabulary tab |
 | `js/daily-set.js` | Pure date-seeded question picker |
 | `js/daily.js` | Daily Challenge screens |
@@ -58,7 +59,7 @@ data.daily = null | { date:'YYYY-MM-DD', ids:[...], answers:{ id:true|false }, d
 ```
 storage, gamification, review, quiz-engine, kana-keyboard,
 grammar-data, particle-data, conjugation, verb-data,
-kanji-data-n5, kanji-data-n4, vocab-data, daily-set, quiz-view,
+kanji-data (later kanji-data-n5, kanji-data-n4), vocab-data, daily-set, quiz-view,
 app,
 grammar, particles, verbs, kanji, vocab, daily
 ```
@@ -91,17 +92,18 @@ Run with `node js/<name>-tests.js`. Same small `t()` harness as the existing tes
 - [x] Storage version 2 and backup, tested in `review-tests.js`
 - [x] Add `review.js` to `index.html`
 
-### 2. Kanji screens (with about 10 sample kanji)
-- [ ] `kanji.js`: home (due, new, known counts), level filter, search by kanji/reading/meaning, detail view
-- [ ] Flip card with Again / Got it, review session sized by `sessionLength`, results
-- [ ] Respect the furigana setting; add `cards.css`; route the tab in `app.js`
-- [ ] `recordAnswer(.., 'kanji', ok, false)`, XP through `awardOnce`, `recordSession`
-- [ ] "Kanji known" uses the real total instead of a hard-coded 300
+### 2. Kanji screens (with 20 sample kanji in `kanji-data.js`)
+- [x] `kanji.js`: home (due, new, known counts), level and status filters, search by kanji/reading/meaning, detail view
+- [x] Flip card with Again / Got it, due-for-review queue sized by `sessionLength`, results
+- [x] Respect the furigana setting; add `cards.css`; route the tab in `app.js`
+- [x] `recordAnswer(.., 'kanji', ok, false)`; 5 XP per card once per day and the session reward once per mode per day
+- [x] "Kanji known" uses the real total instead of a hard-coded 300
+- [x] Sample data checks in `content-tests.js`; browser pass at 1280, 390 and 360px
 
 ### 3. Kanji content
-- [ ] `content-tests.js` first
+- [ ] Extend `content-tests.js` first (it now checks the 20 samples)
 - [ ] N5 file, then N4 file in batches of about 50, running tests after each
-- [ ] Remove the sample rows; you spot-check readings and sentences
+- [ ] Remove `kanji-data.js`; you spot-check readings and sentences
 
 ### 4. Vocabulary
 - [ ] `vocab-data.js` with topics; extend the content tests
@@ -125,9 +127,9 @@ Run with `node js/<name>-tests.js`. Same small `t()` harness as the existing tes
 
 ## Decisions needed (recommended default first)
 
-1. **Kanji grading:** self-grade on flip cards. Or also offer typed readings.
+1. **Kanji grading:** built as self-grade on flip cards. Typed readings could be added.
 2. **"Known" bar:** decided. Level 4 (14 days), intervals 1, 3, 7, 14 and 30.
-3. **XP:** 5 XP once per kanji or word when it first becomes known, plus the 20 XP session reward once per day. Or 5 XP per correct due review.
+3. **XP:** decided. 5 XP for a correct card, once per card per day, plus the 20 XP session reward once per mode per day. Vocabulary does the same.
 4. **Kanji source:** written by Claude, N5 then N4 (JLPT lists are unofficial), with your spot check. Or import KANJIDIC2, which requires CC BY-SA attribution.
 5. **Vocabulary size:** about 200 words in 10 topics. Or another target and topic list.
 6. **Vocabulary modes:** the four in step 4. Or different ones.
