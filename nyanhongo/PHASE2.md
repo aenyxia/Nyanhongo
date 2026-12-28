@@ -1,6 +1,6 @@
 # NekoNihongo Phase 2 plan
 
-Covers Kanji Cards, Vocabulary and Daily Challenge. Plain HTML/CSS/JS, no build step. Steps 1 (spaced review) and 2 (kanji screens) are done.
+Covers Kanji Cards, Vocabulary and Daily Challenge. Plain HTML/CSS/JS, no build step. Steps 1 (spaced review), 2 (kanji screens) and 3 (kanji content) are done.
 
 ## Starting point (already exists, reuse it)
 
