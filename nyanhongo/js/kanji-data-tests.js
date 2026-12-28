@@ -1,6 +1,6 @@
 // Kanji content checks. Run with:  node js/kanji-data-tests.js
 const K = require('./kanji-data.js').kanji;
-const EXPECTED = 170; // raised with each batch, up to 300
+const EXPECTED = 220; // raised with each batch, up to 300
 let pass = 0, fail = 0;
 const t = (n, ok) => { if (ok) pass++; else { fail++; console.log('FAIL: ' + n); } };
 const text = s => typeof s === 'string' && s.trim().length > 0;

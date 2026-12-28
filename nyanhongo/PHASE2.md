@@ -105,7 +105,7 @@ Run with `node js/<name>-tests.js`. Same small `t()` harness as the existing tes
 - [x] Batch 1: 70 kanji (numbers, time, position, people)
 - [x] Batch 2: 120 kanji (everyday actions and nature)
 - [x] Batch 3: 170 kanji (thought, work, movement)
-- [ ] Batch 4: 220 kanji (school, places, body, people)
+- [x] Batch 4: 220 kanji (school, places, body, people)
 - [ ] Batch 5: 270 kanji (seasons, weather, things)
 - [ ] Batch 6: 300 kanji (adjectives and more verbs)
 - [ ] You check the unsure entries in `KANJI-REVIEW.md` and spot-check the rest
