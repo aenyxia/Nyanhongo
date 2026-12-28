@@ -26,15 +26,8 @@
   let view = 'home';
   let chartMetric = 'questions';
 
-  // Placeholder cat. Swap this function for a real illustration later.
-  const mascot = () => `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <path d="M16 42 22 8 46 26Z" fill="#fff"/><path d="M84 42 78 8 54 26Z" fill="#fff"/>
-    <path d="M25 33 27 20 37 28Z" fill="#F36DBB"/><path d="M75 33 73 20 63 28Z" fill="#F36DBB"/>
-    <ellipse cx="50" cy="58" rx="38" ry="33" fill="#fff"/>
-    <circle cx="36" cy="55" r="4.5" fill="#292536"/><circle cx="64" cy="55" r="4.5" fill="#292536"/>
-    <circle cx="34.5" cy="53.5" r="1.4" fill="#fff"/><circle cx="62.5" cy="53.5" r="1.4" fill="#fff"/>
-    <ellipse cx="25" cy="66" rx="6" ry="4" fill="#F36DBB" opacity=".35"/><ellipse cx="75" cy="66" rx="6" ry="4" fill="#F36DBB" opacity=".35"/>
-    <path d="M46 63h8l-4 5Z" fill="#F36DBB"/><path d="M50 68q-5 7-10 3M50 68q5 7 10 3" stroke="#292536" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+  // The cat, cropped from images/NyanHongo Sakura Study Mascot.png
+  const mascot = () => '<img class="mascot" src="images/mascot.png" alt="">';
 
   // ---------- helpers ----------
   const days = n => n + (n === 1 ? ' day' : ' days');
