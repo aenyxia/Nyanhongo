@@ -1,6 +1,8 @@
 // Storage layer: the ONLY file that touches localStorage.
 (function () {
-  const KEY = 'nekonihongo:data';
+  const KEY = 'nyanhongo:data';
+  const OLD_KEY = 'nekonihongo:data';            // the app's previous name; saves made then are still read
+  const APPS = ['nyanhongo', 'nekonihongo'];      // export files accepted by import
   const VERSION = 2;
   const BACKUP_V1 = KEY + ':backup-v1';           // the save as it was before the version 2 upgrade
   const BACKUP_BAD = KEY + ':backup-unreadable';  // a save that could not be read
@@ -8,7 +10,7 @@
 
   function defaults() {
     return {
-      app: 'nekonihongo',
+      app: 'nyanhongo',
       version: VERSION,
       profile: { name: 'Learner', dailyGoal: 50, sessionLength: 10, sound: true, animations: true, furigana: true },
       xp: 0,
@@ -42,6 +44,7 @@
     out.kanji = records(d.kanji);
     out.vocab = records(d.vocab);
     out.daily = isObject(d.daily) ? d.daily : null;
+    out.app = 'nyanhongo';
     out.version = VERSION;
     return out;
   }
@@ -55,7 +58,7 @@
   function loadUserData() {
     let raw = null;
     try {
-      raw = localStorage.getItem(KEY);
+      raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
       if (!raw) return defaults();
       const d = JSON.parse(raw);
       if (!isObject(d)) throw new Error('Not a saved progress object');
@@ -81,7 +84,7 @@
   function importProgress(text) {
     let d;
     try { d = JSON.parse(text); } catch (e) { return { ok: false, error: 'That file is not valid JSON.' }; }
-    if (!d || d.app !== 'nekonihongo') return { ok: false, error: 'This is not a NekoNihongo progress file.' };
+    if (!d || !APPS.includes(d.app)) return { ok: false, error: 'This is not a NyanHongo progress file.' };
     if (typeof d.xp !== 'number' || d.xp < 0 || !d.activity || typeof d.activity !== 'object' || !d.profile)
       return { ok: false, error: 'The progress file is missing required data.' };
     if (d.version > VERSION) return { ok: false, error: 'This file is from a newer version of the app.' };
@@ -89,7 +92,7 @@
   }
 
   function resetProgress() {
-    try { [KEY, BACKUP_V1, BACKUP_BAD].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    try { [KEY, BACKUP_V1, BACKUP_BAD].forEach(k => [k, k.replace(KEY, OLD_KEY)].forEach(x => localStorage.removeItem(x))); } catch (e) {}
     return defaults();
   }
 

@@ -67,7 +67,7 @@ same('values are repaired', R.normalize({ box: 99, due: 'soon', seen: 2, correct
 same('bookmark is kept on a new card', R.normalize({ bookmarked: true }), Object.assign(R.blank(), { bookmarked: true }));
 
 // ---------- saved data ----------
-const KEY = 'nekonihongo:data';
+const KEY = 'nyanhongo:data', OLD_KEY = 'nekonihongo:data';
 let store = {};
 global.localStorage = { getItem: k => k in store ? store[k] : null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
 console.warn = () => {};
@@ -107,6 +107,21 @@ same('reset removes the save and backups', Object.keys(store), []);
 store = { [KEY]: v1Text };
 global.localStorage.setItem = () => { throw new Error('full'); };
 same('a failed backup still loads the data', S.loadUserData().xp, v1.xp);
+
+// ---------- saved under the old app name ----------
+global.localStorage.setItem = (k, v) => { store[k] = String(v); };
+store = { [OLD_KEY]: v1Text };
+const renamed = S.loadUserData();
+keeps('old-name save', renamed);
+same('it takes the new name', renamed.app, 'nyanhongo');
+S.saveUserData(renamed);
+same('and is saved under the new key, leaving the old one', [KEY in store, store[OLD_KEY] === v1Text], [true, true]);
+store[KEY] = JSON.stringify(Object.assign({}, renamed, { xp: 999 }));
+same('the new save wins over the old one', S.loadUserData().xp, 999);
+S.resetProgress();
+same('reset removes old and new saves', Object.keys(store), []);
+t('new export files import', S.importProgress(S.exportProgress(renamed)).ok);
+t('other files are refused', !S.importProgress(JSON.stringify(Object.assign({}, v1, { app: 'other' }))).ok);
 
 // ---------- browser load order (no require) ----------
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');

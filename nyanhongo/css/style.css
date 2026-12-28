@@ -16,9 +16,8 @@ button{font:inherit;cursor:pointer}
 /* Shell */
 .shell{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:250px 1fr;background:var(--surface);border-radius:36px;box-shadow:var(--shadow);overflow:hidden;min-height:calc(100vh - 48px)}
 .sidebar{background:var(--primary);color:#fff;padding:26px 18px;display:flex;flex-direction:column;gap:22px}
-.brand{display:flex;align-items:center;gap:10px;padding:0 8px}
-.brand .mascot{width:56px;height:56px;border-radius:50%;background:#fff;object-fit:contain;flex:none}
-.brand-name{font-weight:800;font-size:1.25rem}
+.brand{display:flex;justify-content:center}
+.brand .logo{width:100%;max-width:200px;height:auto}
 #nav{display:flex;flex-direction:column;gap:6px}
 .nav-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;color:#fff;padding:11px 14px;border-radius:999px;font-weight:700;transition:background .2s,color .2s}
 .nav-btn .ic{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-family:'Noto Sans JP',sans-serif;font-size:.95rem}

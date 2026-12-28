@@ -1,4 +1,4 @@
-# NekoNihongo Phase 2 plan
+# NyanHongo Phase 2 plan
 
 Covers Kanji Cards, Vocabulary and Daily Challenge. Plain HTML/CSS/JS, no build step. Steps 1 (spaced review), 2 (kanji screens) 3 (kanji content), 4 (vocabulary), 5 (Daily Challenge) and 6 (cleanup) are done.
 
@@ -69,9 +69,9 @@ Data and pure logic come before `app.js`, which renders immediately. Tab modules
 
 - `migrate()` adds `daily: null` and passes every `kanji`/`vocab` entry through `NekoReview.normalize` (non-objects are dropped). Records for ids no longer in the content are kept.
 - Every other field is untouched, so version 1 local data and export files load as before.
-- Before the first upgrade, copy the raw version 1 string to `nekonihongo:data:backup-v1`. Back up unreadable data the same way; today it is overwritten on the next save.
+- Before the first upgrade, copy the raw version 1 string to `nyanhongo:data:backup-v1`. Back up unreadable data the same way; today it is overwritten on the next save.
 - `importProgress` rejects files with `version` greater than 2, with a clear message.
-- The storage key does not change.
+- The storage key is `nyanhongo:data`. Saves under the old name (`nekonihongo:data`) and old export files are still read.
 - `storage.js` and `gamification.js` get the `typeof window` / `module.exports` guard that `conjugation.js` uses, so Node can test them.
 
 ## Tests

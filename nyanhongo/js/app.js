@@ -4,7 +4,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // Change this one line to rename the app everywhere.
-  const APP_NAME = 'NekoNihongo';
+  const APP_NAME = 'NyanHongo';
 
   const MODS = {
     particles: { label: 'Particle Practice', jp: 'は', color: 'var(--secondary)', dark: true, desc: 'Pick the right は, が, を, に, で…' },
@@ -164,8 +164,6 @@
   };
   function render() {
     document.body.classList.toggle('no-anim', !data.profile.animations);
-    $('#brandMascot').innerHTML = mascot();
-    $('#brandName').textContent = APP_NAME;
     document.title = APP_NAME;
     renderNav(); renderTopbar();
     $('#view').innerHTML = VIEWS[view]();
@@ -187,7 +185,7 @@
     if (!act) return;
     if (act.dataset.act === 'export') {
       const url = URL.createObjectURL(new Blob([S.exportProgress(data)], { type: 'application/json' }));
-      const a = Object.assign(document.createElement('a'), { href: url, download: 'nekonihongo-progress-' + G.dateKey() + '.json' });
+      const a = Object.assign(document.createElement('a'), { href: url, download: 'nyanhongo-progress-' + G.dateKey() + '.json' });
       a.click(); URL.revokeObjectURL(url); toast('Progress exported');
     } else if (act.dataset.act === 'import') {
       $('#importFile').click();
