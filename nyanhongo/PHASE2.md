@@ -1,0 +1,136 @@
+# NekoNihongo Phase 2 plan
+
+Covers Kanji Cards, Vocabulary and Daily Challenge. Plain HTML/CSS/JS, no build step. No app code has been written for this yet.
+
+## Starting point (already exists, reuse it)
+
+- `data.kanji` and `data.vocab` are reserved in [storage.js](js/storage.js). `statsPanel` in [app.js](js/app.js) already counts entries with `status === 'known'`.
+- [gamification.js](js/gamification.js): `CONFIG.rewards.kanji` (5) and `.daily` (30), `awardOnce`, `recordAnswer(data, mod, correct, false)`, `recordSession`.
+- `NekoQuiz.createSession/evaluate/summary/validate` ([quiz-engine.js](js/quiz-engine.js)), `NekoKana.attr/toggle/panel` ([kana-keyboard.js](js/kana-keyboard.js)), `NekoVerbs.mkQ` ([verbs.js](js/verbs.js)), `NekoApp.render/mutate/toast/esc/data`.
+- Tab module pattern: `window.NekoX = { view }`, its own `data-*` click attribute, partial `innerHTML` update for search (see [grammar.js](js/grammar.js)). Already taken: `data-g`, `-p`, `-v`, `-kb`, `-k`, `-go`, `-act`, `-sim`, `-setting`. New: `data-kj`, `data-vo`, `data-dc`.
+
+## Data shapes
+
+```js
+// kanji-data-n5.js / kanji-data-n4.js (id = the character)
+{ id:'日', level:5, meanings:['day','sun'], on:['ニチ','ジツ'], kun:['ひ','か'],
+  word:{ jp:'日曜日', kana:'にちようび', en:'Sunday' },
+  sentence:{ jp:'日曜日に休みます。', kana:'にちようびにやすみます。', en:'I rest on Sunday.' } }
+
+// vocab-data.js (id = word|kana, so it stays stable when rows move)
+{ id:'水|みず', word:'水', kana:'みず', en:'water', also:[], topic:'food', pos:'noun',
+  example:{ jp:'水を飲みます。', en:'I drink water.' } }
+
+// Saved review record: data.kanji[id] and data.vocab[id]
+{ box:0, due:null, seen:0, correct:0, last:null, status:'new' /* 'learning' | 'known' */, bookmarked:false }
+
+// Saved daily challenge
+data.daily = null | { date:'YYYY-MM-DD', ids:[...], answers:{ id:true|false }, done:false }
+```
+
+## Spaced review rules
+
+`js/srs.js` is pure logic: no DOM, and `today` is passed in.
+
+- Boxes 1 to 6, with intervals of 1, 3, 7, 14, 30 and 60 days.
+- Correct on a new or due card: box + 1. Correct before it is due: counts in `seen`/`correct`, but box and due date stay the same, so cramming can't make a card "known".
+- Wrong: back to box 1, due tomorrow.
+- `known` means box 4 or higher, which takes four correct reviews on separate days. Opening or flipping a card changes nothing.
+- API: `NekoSRS.blank()`, `normalize(rec)`, `review(rec, correct, today)`, `queue(ids, records, today, newLimit)` (due cards first, oldest first, then new ones).
+
+## New files
+
+| File | Purpose |
+|---|---|
+| `js/srs.js` | Review scheduling |
+| `js/kanji-data-n5.js`, `js/kanji-data-n4.js` | 300 kanji (about 100 + 200) |
+| `js/kanji.js` | Kanji tab: home, filters, search, flip cards, review, results |
+| `js/vocab-data.js`, `js/vocab.js` | Words and the Vocabulary tab |
+| `js/daily-set.js` | Pure date-seeded question picker |
+| `js/daily.js` | Daily Challenge screens |
+| `js/quiz-view.js` | Shared multiple choice / typed / ordering renderer, moved out of grammar.js |
+| `css/cards.css` | Flip cards and lists |
+| `tests/` | All tests. The two existing ones move here (their header comments and `../js/` paths already assume it) |
+
+## Script load order
+
+```
+storage, gamification, srs, quiz-engine, kana-keyboard,
+grammar-data, particle-data, conjugation, verb-data,
+kanji-data-n5, kanji-data-n4, vocab-data, daily-set, quiz-view,
+app,
+grammar, particles, verbs, kanji, vocab, daily
+```
+
+Data and pure logic come before `app.js`, which renders immediately. Tab modules come after it. Files are added to `index.html` as each step creates them.
+
+## Saved-data changes (version 1 to 2)
+
+- `migrate()` adds `daily: null` and passes every `kanji`/`vocab` entry through `NekoSRS.normalize` (non-objects are dropped). Records for ids no longer in the content are kept.
+- Every other field is untouched, so version 1 local data and export files load as before.
+- Before the first upgrade, copy the raw version 1 string to `nekonihongo:data:backup-v1`. Back up unreadable data the same way; today it is overwritten on the next save.
+- `importProgress` rejects files with `version` greater than 2, with a clear message.
+- The storage key does not change.
+- `storage.js` and `gamification.js` get the `typeof window` / `module.exports` guard that `conjugation.js` uses, so Node can test them.
+
+## Tests
+
+Run with `node tests/<name>.js`. Same small `t()` harness as the existing tests, no dependencies, expected values typed by hand.
+
+- `srs-tests.js`: intervals, early review, wrong answer, month and year rollover, queue order.
+- `storage-tests.js`: a saved version 1 fixture (`tests/fixtures/progress-v1.json`) goes through load and import and keeps XP, streak, particle and verb stats; bad entries are handled; a newer version is rejected; the backup is written (with a stub `localStorage`).
+- `content-tests.js`: unique ids, 300 kanji, required fields, readings are kana only, each example word contains its kanji, each sentence contains the word or kanji, vocab topics are known, enough distinct wrong choices.
+- `daily-tests.js`: same date gives the same set, different dates differ, the requested mix, no duplicates.
+- Manual browser pass after each step: desktop and 360px width, keyboard only, reload mid-quiz, import a version 1 export.
+
+## Checklists
+
+### 1. Spaced review
+- [ ] Move the two existing tests to `tests/`
+- [ ] Capture the version 1 fixture from the current app before changing storage
+- [ ] `srs.js` and `srs-tests.js`
+- [ ] Storage version 2, backup, `storage-tests.js`
+- [ ] Add `srs.js` to `index.html`
+
+### 2. Kanji screens (with about 10 sample kanji)
+- [ ] `kanji.js`: home (due, new, known counts), level filter, search by kanji/reading/meaning, detail view
+- [ ] Flip card with Again / Got it, review session sized by `sessionLength`, results
+- [ ] Respect the furigana setting; add `cards.css`; route the tab in `app.js`
+- [ ] `recordAnswer(.., 'kanji', ok, false)`, XP through `awardOnce`, `recordSession`
+- [ ] "Kanji known" uses the real total instead of a hard-coded 300
+
+### 3. Kanji content
+- [ ] `content-tests.js` first
+- [ ] N5 file, then N4 file in batches of about 50, running tests after each
+- [ ] Remove the sample rows; you spot-check readings and sentences
+
+### 4. Vocabulary
+- [ ] `vocab-data.js` with topics; extend the content tests
+- [ ] `vocab.js`: topic list, search, bookmarks
+- [ ] Four modes: flashcards, Japanese to English choice, English to Japanese choice, type the reading (on-screen keyboard)
+- [ ] Review records, XP and stats as for kanji
+
+### 5. Daily Challenge
+- [ ] `daily-set.js` (seeded from `dateKey()`, optional `rng` argument on `NekoQuiz.shuffle`) and `daily-tests.js`
+- [ ] 10 questions: 3 grammar, 3 particle, 2 verb, 1 kanji, 1 vocabulary
+- [ ] Move the renderer from `grammar.js` to `quiz-view.js`; the grammar tab behaves the same
+- [ ] Save ids and answers, so a reload resumes and a content update doesn't change today's set
+- [ ] Also update particle, verb, kanji and vocab stats; bonus once per date (`daily:DATE`); finishing after midnight counts for the set's date
+
+### 6. Cleanup
+- [ ] Remove `viewModule`, the XP test buttons, the "Phase 2" tags and the "coming" texts
+- [ ] Replace the `render()` ternary chain with a view lookup
+- [ ] Prune dated `claimed` keys older than 30 days
+- [ ] Stop the Verb Lab timer when leaving the tab
+- [ ] All tests, full manual pass, version 1 import once more
+
+## Decisions needed (recommended default first)
+
+1. **Kanji grading:** self-grade on flip cards. Or also offer typed readings.
+2. **"Known" bar:** box 4 with the intervals above. Or faster or slower.
+3. **XP:** 5 XP once per kanji or word when it first becomes known, plus the 20 XP session reward once per day. Or 5 XP per correct due review.
+4. **Kanji source:** written by Claude, N5 then N4 (JLPT lists are unofficial), with your spot check. Or import KANJIDIC2, which requires CC BY-SA attribution.
+5. **Vocabulary size:** about 200 words in 10 topics. Or another target and topic list.
+6. **Vocabulary modes:** the four in step 4. Or different ones.
+7. **Daily Challenge:** 10 questions, 30 XP for finishing at any score, no per-question XP. Or require a minimum score.
+8. **Grammar XP:** today it pays on every repeat, unlike particles and verbs. Make it once per question per day during cleanup. Or leave it.
