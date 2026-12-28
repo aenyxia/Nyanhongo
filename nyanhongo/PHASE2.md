@@ -103,7 +103,7 @@ Run with `node js/<name>-tests.js`. Same small `t()` harness as the existing tes
 ### 3. Kanji content (300 kanji in `kanji-data.js`, N5 first)
 - [x] `kanji-data-tests.js`: duplicates, missing fields, examples contain the kanji, readings fit the writing
 - [x] Batch 1: 70 kanji (numbers, time, position, people)
-- [ ] Batch 2: 120 kanji (everyday actions and nature)
+- [x] Batch 2: 120 kanji (everyday actions and nature)
 - [ ] Batch 3: 170 kanji (thought, work, movement)
 - [ ] Batch 4: 220 kanji (school, places, body, people)
 - [ ] Batch 5: 270 kanji (seasons, weather, things)
