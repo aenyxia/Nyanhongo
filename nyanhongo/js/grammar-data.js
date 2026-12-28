@@ -124,5 +124,6 @@
     QUESTIONS.push(q);
   }));
 
-  window.NekoGrammarData = { lessons: LESSONS, questions: QUESTIONS };
+  if (typeof window !== 'undefined') window.NekoGrammarData = { lessons: LESSONS, questions: QUESTIONS };
+  if (typeof module !== 'undefined') module.exports = { lessons: LESSONS, questions: QUESTIONS };
 })();

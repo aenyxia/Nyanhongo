@@ -44,22 +44,7 @@
   function quizHTML() {
     const z = st.quiz, s = z.s, q = s.questions[s.index], n = s.questions.length, a = z.answered;
     const pct = Math.round(((s.index + (a ? 1 : 0)) / n) * 100);
-    let body = '';
-    if (q.kind === 'mc') {
-      body = '<div class="opts">' + q.options.map((o, i) => {
-        const cls = a ? (o === q.answer ? 'right' : o === a.response ? 'wrong' : '') : '';
-        return `<button class="opt ${cls}" data-g="pick" data-i="${i}" ${a ? 'disabled' : ''}><b>${'ABCD'[i]}</b><span class="jp">${E(o)}</span></button>`;
-      }).join('') + '</div>';
-    } else if (q.kind === 'text') {
-      body = `<div class="row"><input id="gText" class="g-input jp"${NekoKana.attr()} autocomplete="off" aria-label="Your answer" placeholder="Type in Japanese" ${a ? `disabled value="${E(a.response)}"` : ''}>
-        ${a ? '' : '<button class="btn primary" data-g="check">Check</button>'}</div>
-        <div class="row" style="margin-top:10px">${NekoKana.toggle(!!a)}</div>${NekoKana.panel('gText', !!a)}`;
-    } else {
-      const pool = q.tiles.map((t, i) => z.picked.includes(i) ? '' : `<button class="tile jp" data-g="tile" data-i="${i}" ${a ? 'disabled' : ''}>${E(t)}</button>`).join('');
-      const line = z.picked.map(i => `<button class="tile jp on" data-g="untile" data-i="${i}" ${a ? 'disabled' : ''}>${E(q.tiles[i])}</button>`).join('');
-      body = `<div class="line" aria-label="Your sentence">${line || '<span class="note">Tap the pieces in order</span>'}</div><div class="tiles">${pool}</div>
-        ${a ? '' : `<button class="btn primary" data-g="check" ${z.picked.length === q.tiles.length ? '' : 'disabled'}>Check</button>`}`;
-    }
+    const body = NekoQuizView.body(q, a, z.picked, 'g', 'gText');
     const fb = a ? `<div class="fb ${a.correct ? 'ok' : 'no'}" role="status"><b>${a.correct ? 'Correct!' : 'Not quite.'}</b>
       ${a.correct ? '' : `<div>Answer: <span class="jp">${E(NekoQuiz.displayAnswer(q))}</span></div>`}<p>${E(q.explanation)}</p></div>
       <button class="btn primary" data-g="next">${s.index + 1 < n ? 'Next question' : 'See results'}</button>` : '';

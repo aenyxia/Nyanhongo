@@ -94,5 +94,6 @@
     x.explanation = x.why; x.category = x.pair || x.level; x.difficulty = x.level === 'basic' ? 'easy' : 'medium'; x.xp = 10;
   });
 
-  window.NekoParticleData = { order, roles, combos, lessons, questions };
+  if (typeof window !== 'undefined') window.NekoParticleData = { order, roles, combos, lessons, questions };
+  if (typeof module !== 'undefined') module.exports = { order, roles, combos, lessons, questions };
 })();

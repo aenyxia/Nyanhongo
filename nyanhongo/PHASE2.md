@@ -1,6 +1,6 @@
 # NekoNihongo Phase 2 plan
 
-Covers Kanji Cards, Vocabulary and Daily Challenge. Plain HTML/CSS/JS, no build step. Steps 1 (spaced review), 2 (kanji screens) 3 (kanji content) and 4 (vocabulary) are done.
+Covers Kanji Cards, Vocabulary and Daily Challenge. Plain HTML/CSS/JS, no build step. Steps 1 (spaced review), 2 (kanji screens) 3 (kanji content), 4 (vocabulary) and 5 (Daily Challenge) are done.
 
 ## Starting point (already exists, reuse it)
 
@@ -117,11 +117,11 @@ Run with `node js/<name>-tests.js`. Same small `t()` harness as the existing tes
 - [x] Review records, XP and stats as for kanji
 
 ### 5. Daily Challenge
-- [ ] `daily-set.js` (seeded from `dateKey()`, optional `rng` argument on `NekoQuiz.shuffle`) and `daily-tests.js`
-- [ ] 10 questions: 3 grammar, 3 particle, 2 verb, 1 kanji, 1 vocabulary
-- [ ] Move the renderer from `grammar.js` to `quiz-view.js`; the grammar tab behaves the same
-- [ ] Save ids and answers, so a reload resumes and a content update doesn't change today's set
-- [ ] Also update particle, verb, kanji and vocab stats; bonus once per date (`daily:DATE`); finishing after midnight counts for the set's date
+- [x] `daily-set.js` (seeded from `dateKey()`, optional `rng` argument on `NekoQuiz.shuffle`) and `daily-tests.js`
+- [x] 10 questions: 3 grammar, 3 particle, 2 verb, 1 kanji, 1 vocabulary
+- [x] Move the renderer from `grammar.js` to `quiz-view.js`; the grammar tab behaves the same
+- [x] Save ids and answers, so a reload resumes and a content update doesn't change today's set
+- [x] Also update particle, verb, kanji and vocab stats; bonus once per date (`daily:DATE`); finishing after midnight counts for the set's date
 
 ### 6. Cleanup
 - [ ] Remove `viewModule`, the XP test buttons, the "Phase 2" tags and the "coming" texts
@@ -138,5 +138,5 @@ Run with `node js/<name>-tests.js`. Same small `t()` harness as the existing tes
 4. **Kanji source:** written by Claude, N5 then N4 (JLPT lists are unofficial), with your spot check. Or import KANJIDIC2, which requires CC BY-SA attribution.
 5. **Vocabulary size:** decided. 200 words, 25 in each of 8 topics.
 6. **Vocabulary modes:** decided. The four in step 4.
-7. **Daily Challenge:** 10 questions, 30 XP for finishing at any score, no per-question XP. Or require a minimum score.
+7. **Daily Challenge:** built as 10 questions, 30 XP for finishing at any score, no per-question XP.
 8. **Grammar XP:** today it pays on every repeat, unlike particles and verbs. Make it once per question per day during cleanup. Or leave it.

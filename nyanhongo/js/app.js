@@ -12,7 +12,7 @@
     verbs:     { label: 'Verb Conjugation', jp: '動', color: 'var(--accent-blue)', desc: 'Godan, ichidan and irregular verbs.', coming: 'A rule-based conjugation engine with hints, timed mode and a reference table.' },
     kanji:     { label: 'Kanji Flashcards', jp: '漢', color: 'var(--accent-yellow)', desc: 'Flip cards with readings and sentences.' },
     vocab:     { label: 'Vocabulary', jp: '語', color: 'var(--accent-green)', desc: 'Everyday words by topic.' },
-    daily:     { label: 'Daily Challenge', jp: '毎', color: 'linear-gradient(135deg,var(--secondary),var(--primary))', dark: true, desc: 'A fresh mixed set every day.', coming: 'A date-seeded mixed quiz with a one-time bonus reward.' }
+    daily:     { label: 'Daily Challenge', jp: '毎', color: 'linear-gradient(135deg,var(--secondary),var(--primary))', dark: true, desc: 'A fresh mixed set every day.' }
   };
   const NAV = [
     ['home', 'Home', '家'], ['grammar', 'Grammar', '文'], ['particles', 'Particles', 'は'], ['verbs', 'Verb Lab', '動'],
@@ -177,7 +177,7 @@
     $('#brandName').textContent = APP_NAME;
     document.title = APP_NAME;
     renderNav(); renderTopbar();
-    $('#view').innerHTML = view === 'home' ? viewHome() : view === 'progress' ? viewProgress() : view === 'settings' ? viewSettings() : view === 'grammar' && window.NekoGrammar ? NekoGrammar.view() : view === 'particles' && window.NekoParticles ? NekoParticles.view() : view === 'verbs' && window.NekoVerbs ? NekoVerbs.view() : view === 'kanji' && window.NekoKanji ? NekoKanji.view() : view === 'vocab' && window.NekoVocab ? NekoVocab.view() : viewModule(view);
+    $('#view').innerHTML = view === 'home' ? viewHome() : view === 'progress' ? viewProgress() : view === 'settings' ? viewSettings() : view === 'grammar' && window.NekoGrammar ? NekoGrammar.view() : view === 'particles' && window.NekoParticles ? NekoParticles.view() : view === 'verbs' && window.NekoVerbs ? NekoVerbs.view() : view === 'kanji' && window.NekoKanji ? NekoKanji.view() : view === 'vocab' && window.NekoVocab ? NekoVocab.view() : view === 'daily' && window.NekoDaily ? NekoDaily.view() : viewModule(view);
   }
   function go(id) {
     view = id;

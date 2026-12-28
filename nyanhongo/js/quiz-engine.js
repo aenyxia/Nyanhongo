@@ -1,7 +1,7 @@
 // Reusable quiz logic. No DOM code and no grammar content, so other tabs can use it too.
 // Question kinds: 'mc' {options, answer}, 'text' {accept[]}, 'order' {answer[], alts[][]}.
 (function () {
-  const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+  const shuffle = (a, rng = Math.random) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
   // Ignore spaces, full/half-width differences and punctuation when comparing typed answers.
   const norm = s => String(s).normalize('NFKC').replace(/[\s。、.,!?！？]/g, '');
 
@@ -12,7 +12,7 @@
     return p;
   }
   function createSession(questions, opts = {}) {
-    return { questions: (opts.keepOrder ? questions : shuffle(questions)).map(prepare), index: 0, results: [] }; // each question appears once
+    return { questions: (opts.keepOrder ? questions : shuffle(questions)).map(q => prepare(q)), index: 0, results: [] }; // each question appears once
   }
   function evaluate(q, resp) {
     if (q.kind === 'mc') return resp === q.answer;
@@ -45,5 +45,7 @@
     return bad;
   }
 
-  window.NekoQuiz = { shuffle, createSession, evaluate, displayAnswer, record, summary, validate };
+  const api = { shuffle, createSession, evaluate, displayAnswer, record, summary, validate };
+  if (typeof window !== 'undefined') window.NekoQuiz = api;
+  if (typeof module !== 'undefined') module.exports = api;
 })();
