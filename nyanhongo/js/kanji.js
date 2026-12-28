@@ -1,10 +1,10 @@
 // Kanji tab UI. Content: kanji-data.js. Scheduling: review.js. Sessions: quiz-engine.js. Saved records: data.kanji.
-// Only grading a card ("Again" / "Got it") changes saved progress. Opening or flipping a card does not.
+// Each card asks for the kanji's meaning (four choices). Only an answer changes saved progress; looking at a card does not.
 (function () {
   const K = NekoKanjiData.kanji, R = NekoReview, G = NekoGame;
   const E = s => NekoApp.esc(s), D = () => NekoApp.data();
   const byId = id => K.find(k => k.id === id);
-  const LEVELS = [['all', 'All levels'], [5, 'N5'], [4, 'N4']];
+  const LEVELS = [['all', 'All levels'], [5, 'N5'], [4, 'N4'], [3, 'N3 business & IT']];
   const STATUSES = [['all', 'All'], ['due', 'Due'], ['new', 'New'], ['learning', 'Learning'], ['known', 'Known']];
   let st = { screen: 'home', level: 'all', status: 'all', query: '', id: null, quiz: null };
 
@@ -18,8 +18,8 @@
   const matches = (k, q) => [k.id, k.word.jp, k.word.kana].concat(k.on, k.kun, k.meanings).some(x => fold(x).includes(q));
 
   const show = () => { NekoApp.render(); window.scrollTo(0, 0); focus(); };
-  // Front: focus "Show answer". Back: focus the card itself, so a second Enter can't grade by accident.
-  const focus = () => { const el = document.querySelector('#kjShow') || document.querySelector('#kjCard'); if (el) el.focus({ preventScroll: true }); };
+  // Focus the first choice, or "Next" once answered.
+  const focus = () => { const el = document.querySelector('#kjNext') || document.querySelector('#kjQuiz .opt'); if (el) el.focus({ preventScroll: true }); };
 
   // ---------- pieces ----------
   const ruby = w => D().profile.furigana ? `<ruby>${E(w.jp)}<rt>${E(w.kana)}</rt></ruby>` : E(w.jp);
@@ -50,7 +50,7 @@
     const all = inLevel(), due = dueIds(), fresh = newIds(), n = D().profile.sessionLength;
     const count = s => all.filter(k => rec(k.id).status === s).length;
     const chip = (group, v, label) => `<button class="chip-btn ${st[group] === v ? 'on' : ''}" data-kj="${group}" data-v="${v}" aria-pressed="${st[group] === v}">${label}</button>`;
-    return `<div class="panel"><h2>Kanji cards</h2><p class="note">Flip a card, then say whether you knew it. A card is "known" once it reaches the 14-day review level. Just looking at cards changes nothing.</p>
+    return `<div class="panel"><h2>Kanji cards</h2><p class="note">Pick the meaning of each kanji from four choices. A card is "known" once it reaches the 14-day review level. Just looking at cards changes nothing.</p>
         <div class="row kj-levels">${LEVELS.map(([v, l]) => chip('level', v, l)).join('')}</div>
         <div class="chips"><span class="chip"><small>Known</small>${count('known')} / ${all.length}</span><span class="chip"><small>Learning</small>${count('learning')}</span><span class="chip"><small>New</small>${fresh.length}</span><span class="chip"><small>Due</small>${due.length}</span></div></div>
       <div class="sec-title"><h2>Due for review</h2><span>${due.length} card${due.length === 1 ? '' : 's'}</span></div>
@@ -69,57 +69,69 @@
         <button class="btn primary" data-kj="one">Review this card</button></div>`;
   }
   function quizHTML() {
-    const z = st.quiz, s = z.s, k = byId(s.questions[s.index].id), n = s.questions.length;
-    const face = z.flipped ? `<div class="kj-face back"><div class="jp kj-mid">${k.id}</div>${facts(k)}</div>`
-      : `<div class="kj-face"><div class="jp kj-big">${k.id}</div><div class="note">Do you know its meaning and readings?</div></div>`;
-    return `<div class="panel g-quiz"><div class="row" style="justify-content:space-between"><b>Card ${s.index + 1} of ${n}</b><span class="tag">N${k.level}</span></div>
-      <div class="mini-bar" role="progressbar" aria-valuenow="${Math.round(s.index / n * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${s.index / n * 100}%"></i></div>
-      <div id="kjCard" class="kj-card" data-kj="flip" tabindex="-1">${face}</div>
-      <div class="row kj-actions">${z.flipped ? '<button class="btn danger" data-kj="again">Again</button><button class="btn primary" data-kj="good">Got it</button>'
-        : '<button class="btn primary" id="kjShow" data-kj="flip">Show answer</button>'}<button class="btn ghost" data-kj="back">Quit</button></div>
-      <p class="note kj-keys">${z.flipped ? 'Keys: 1 = Again, 2 = Got it' : 'Press Enter or tap the card to flip it'}</p></div>`;
+    const z = st.quiz, s = z.s, q = s.questions[s.index], k = byId(q.id), n = s.questions.length, a = z.answered;
+    const pct = Math.round((s.index + (a ? 1 : 0)) / n * 100);
+    const opts = q.options.map((o, i) => `<button class="opt ${a ? (o === q.answer ? 'right' : o === a.response ? 'wrong' : '') : ''}" data-kj="pick" data-i="${i}" ${a ? 'disabled' : ''}><b>${i + 1}</b><span>${E(o)}</span></button>`).join('');
+    const fb = a ? `<div class="fb kj-fb ${a.correct ? 'ok' : 'no'}" role="status"><b>${a.correct ? 'Correct!' : 'Not quite.'}</b>${facts(k)}</div>
+      <button class="btn primary" id="kjNext" data-kj="next">${s.index + 1 < n ? 'Next card' : 'See results'}</button>` : '';
+    return `<div class="panel g-quiz" id="kjQuiz"><div class="row" style="justify-content:space-between"><b>Card ${s.index + 1} of ${n}</b><span class="tag">N${k.level}</span></div>
+      <div class="mini-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+      <div class="kj-ask"><div class="jp kj-big">${k.id}</div><div class="note">What does this kanji mean?</div></div>
+      <div class="opts">${opts}</div>${fb}<div class="row" style="margin-top:12px"><button class="btn ghost" data-kj="back">Quit</button></div></div>`;
   }
   function resultHTML() {
     const z = st.quiz, r = NekoQuiz.summary(z.s);
     const miss = r.mistakes.map(m => { const k = byId(m.q.id); return `<div class="fb no"><b class="jp p-big">${k.id}</b> ${E(k.meanings.join(', '))}<div class="jp">${E(k.on.concat(k.kun).join('、'))}</div></div>`; }).join('');
     return `<div class="panel g-result"><h2>${r.pct >= 80 ? 'Great work!' : r.pct >= 50 ? 'Nice try!' : 'Keep practicing!'}</h2><div class="g-score">${r.correct} / ${r.total}</div>
-      <div class="row"><span class="chip"><small>Got it</small>${r.correct}</span><span class="chip"><small>Again</small>${r.wrong}</span><span class="chip"><small>XP earned</small>+${z.xp}</span></div>
+      <div class="row"><span class="chip"><small>Correct</small>${r.correct}</span><span class="chip"><small>Incorrect</small>${r.wrong}</span><span class="chip"><small>XP earned</small>+${z.xp}</span></div>
       ${z.xp === 0 ? '<p class="note">No new XP: each card and each session type pays XP once per day.</p>' : ''}
-      ${miss ? `<h3 style="margin-top:20px">See these again tomorrow</h3>${miss}` : '<p>You knew every card.</p>'}
+      ${miss ? `<h3 style="margin-top:20px">See these again tomorrow</h3>${miss}` : '<p>No mistakes. Perfect!</p>'}
       <div class="row" style="margin-top:18px"><button class="btn primary" data-kj="retry">Practice these again</button><button class="btn ghost" data-kj="back">Back to kanji</button></div></div>`;
   }
   const view = () => st.screen === 'quiz' ? quizHTML() : st.screen === 'result' ? resultHTML() : st.screen === 'detail' ? detailHTML() : homeHTML();
 
   // ---------- review flow ----------
+  // The right meaning plus three from other kanji of the same level that share no meaning with this one.
+  function question(id) {
+    const k = byId(id), answer = k.meanings[0];
+    const others = K.filter(x => x.level === k.level && !x.meanings.some(m => k.meanings.includes(m))).map(x => x.meanings[0]);
+    return { id, kind: 'mc', answer, options: [answer].concat(NekoQuiz.shuffle([...new Set(others)]).slice(0, 3)) };
+  }
   function start(mode, ids) {
     if (!ids.length) return NekoApp.toast('Nothing to review here yet.', 'err');
-    const cards = ids.map(id => ({ id, kind: 'flip' }));
-    st.quiz = { mode, ids, s: NekoQuiz.createSession(cards, { keepOrder: true }), flipped: false, xpStart: D().xp, xp: 0, done: false };
+    st.quiz = { mode, ids, s: NekoQuiz.createSession(ids.map(question), { keepOrder: true }), answered: null, xpStart: D().xp, xp: 0, done: false };
     st.screen = 'quiz'; show();
   }
-  function grade(ok) {
+  function answer(resp) {
     const z = st.quiz;
-    if (!z || !z.flipped || z.done) return;
-    const q = z.s.questions[z.s.index], last = z.s.index + 1 >= z.s.questions.length;
-    NekoQuiz.record(z.s, q, ok, ok);
-    z.flipped = false;
-    if (last) { z.done = true; st.screen = 'result'; } else z.s.index++;
+    if (!z || z.answered || z.done) return;
+    const q = z.s.questions[z.s.index], ok = NekoQuiz.evaluate(q, resp);
+    NekoQuiz.record(z.s, q, resp, ok);
+    z.answered = { response: resp, correct: ok };
     NekoApp.mutate(() => {
       const d = D(), today = G.dateKey();
       d.kanji[q.id] = R.review(d.kanji[q.id], ok, today);
       if (ok) G.awardOnce(d, 'kq:' + q.id + ':' + today, G.CONFIG.rewards.kanji, 'Kanji card'); // once per card per day
       G.recordAnswer(d, 'kanji', ok, false);
-      if (!last) return;
+    });
+    focus();
+  }
+  function next() {
+    const z = st.quiz;
+    if (!z || !z.answered) return;
+    if (z.s.index + 1 < z.s.questions.length) { z.s.index++; z.answered = null; return show(); }
+    if (z.done) return;
+    z.done = true; st.screen = 'result';
+    NekoApp.mutate(() => {
+      const d = D();
       if (z.mode === 'due' || z.mode === 'new') { // a single card or a repeat is not a session
-        G.awardOnce(d, 'ksess:' + z.mode + ':' + today, G.CONFIG.rewards.session, 'Kanji session: ' + z.mode); // once per mode per day
+        G.awardOnce(d, 'ksess:' + z.mode + ':' + G.dateKey(), G.CONFIG.rewards.session, 'Kanji session: ' + z.mode); // once per mode per day
         G.recordSession(d, 'kanji', false);
       }
       z.xp = d.xp - z.xpStart;
     });
-    if (last) window.scrollTo(0, 0);
-    focus();
+    window.scrollTo(0, 0);
   }
-  const flip = () => { st.quiz.flipped = !st.quiz.flipped; NekoApp.render(); focus(); };
 
   // ---------- events ----------
   document.addEventListener('click', e => {
@@ -135,18 +147,17 @@
       case 'new': return start('new', newIds().slice(0, n));
       case 'one': return start('one', [st.id]);
       case 'retry': return start('retry', st.quiz.ids);
-      case 'flip': return flip();
-      case 'again': return grade(false);
-      case 'good': return grade(true);
+      case 'pick': return answer(st.quiz.s.questions[st.quiz.s.index].options[Number(b.dataset.i)]);
+      case 'next': return next();
     }
   });
   document.addEventListener('input', e => {
     if (e.target.id === 'kjSearch') { st.query = e.target.value; document.getElementById('kjList').innerHTML = listHTML(); }
   });
-  document.addEventListener('keydown', e => {
-    if (!document.getElementById('kjCard') || e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
-    if (e.target.id === 'kjCard' && !st.quiz.flipped && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return flip(); }
-    if (st.quiz.flipped && (e.key === '1' || e.key === '2')) grade(e.key === '2');
+  document.addEventListener('keydown', e => { // keys 1-4 pick a choice
+    if (!document.getElementById('kjQuiz') || e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+    const z = st.quiz, i = '1234'.indexOf(e.key);
+    if (e.key.length === 1 && i >= 0 && !z.answered) answer(z.s.questions[z.s.index].options[i]);
   });
 
   window.NekoKanji = { view };

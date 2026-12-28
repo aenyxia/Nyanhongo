@@ -1,6 +1,6 @@
 # Kanji entries to verify
 
-The 300 entries in `js/kanji-data.js` were written by Claude from memory. They have not been checked against a dictionary or an official JLPT list. The automated checks only cover structure: duplicates, missing fields, examples containing the kanji, and kana readings matching the written sentence. They cannot tell whether a reading of a kanji is correct.
+The 400 entries in `js/kanji-data.js` were written by Claude from memory. They have not been checked against a dictionary or an official JLPT list. The automated checks only cover structure: duplicates, missing fields, examples containing the kanji, and kana readings matching the written sentence. They cannot tell whether a reading of a kanji is correct.
 
 ## 1. A reading or wording to confirm
 
@@ -56,3 +56,14 @@ The levels are estimates, and published lists disagree. These are the ones I dou
 
 - Each card lists only the main readings, not every reading of the kanji.
 - Some kanji share an example word: 漢字, 手紙, 地下鉄, 自転車, 野菜, 家族.
+
+## 5. The N3 business and computing set (100 kanji)
+
+N3 membership is an estimate. 経, 対, 番 and 約 are often listed as N4; 削, 択, 索, 絡, 版, 販, 益, 率 and 企 may be N2 in some lists.
+
+| Kanji | Question |
+|---|---|
+| 索 | Meanings "search, rope": is "rope" worth showing? |
+| 当 | Example word 本当 does not show the "hit" meaning. |
+| 信 | Example word 信号 (signal) does not show the "trust" meaning. |
+| 番, 点, 表 | The computing sense in the sentence differs from the first meaning on the card. |

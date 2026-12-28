@@ -1,6 +1,6 @@
 // Kanji content checks. Run with:  node js/kanji-data-tests.js
 const K = require('./kanji-data.js').kanji;
-const EXPECTED = 300; // raised with each batch, up to 300
+const EXPECTED = 400;
 let pass = 0, fail = 0;
 const t = (n, ok) => { if (ok) pass++; else { fail++; console.log('FAIL: ' + n); } };
 const text = s => typeof s === 'string' && s.trim().length > 0;
@@ -15,11 +15,11 @@ const seen = new Set();
 K.forEach(k => { t(k.id + ': duplicate kanji', !seen.has(k.id)); seen.add(k.id); });
 const sentences = new Set();
 K.forEach(k => { t(k.id + ': duplicate sentence', !sentences.has(k.sentence.jp)); sentences.add(k.sentence.jp); });
-t('both levels are present', [4, 5].every(l => K.some(k => k.level === l)));
-t('N5 cards come first', K.every((k, i) => !i || K[i - 1].level >= k.level));
+t('all three levels are present', [3, 4, 5].every(l => K.some(k => k.level === l)));
+t('easier levels come first', K.every((k, i) => !i || K[i - 1].level >= k.level));
 
 K.forEach(k => {
-  t(k.id + ': one kanji, level 4 or 5', /^\p{Script=Han}$/u.test(k.id) && [4, 5].includes(k.level));
+  t(k.id + ': one kanji, level 3, 4 or 5', /^\p{Script=Han}$/u.test(k.id) && [3, 4, 5].includes(k.level));
   t(k.id + ': missing meaning', k.meanings.length > 0 && k.meanings.every(text));
   t(k.id + ': missing reading', k.on.length + k.kun.length > 0);
   t(k.id + ': on readings are katakana, kun are hiragana', k.on.every(kata) && k.kun.every(hira));
