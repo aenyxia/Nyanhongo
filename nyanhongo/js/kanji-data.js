@@ -1,4 +1,4 @@
-// Kanji CONTENT only: a 20-kanji sample (step 3 replaces it with the full set). JLPT levels are unofficial.
+// Kanji CONTENT only, around JLPT N5-N4 (the levels are unofficial). Check with: node js/kanji-data-tests.js
 // k(kanji, level, meanings, on readings, kun readings, [word, reading, English], [sentence, reading, English])
 (function () {
   const k = (id, level, meanings, on, kun, w, s) => ({ id, level, meanings, on, kun,
@@ -24,8 +24,60 @@
     k('夜', 4, ['night', 'evening'], ['ヤ'], ['よる', 'よ'], ['今夜', 'こんや', 'tonight'], ['今夜は寒いです。', 'こんやはさむいです。', 'It is cold tonight.']),
     k('春', 4, ['spring'], ['シュン'], ['はる'], ['春休み', 'はるやすみ', 'spring break'], ['春休みに旅行します。', 'はるやすみにりょこうします。', 'I will travel during spring break.']),
     k('料', 4, ['fee', 'materials'], ['リョウ'], [], ['料理', 'りょうり', 'cooking'], ['母は料理が上手です。', 'はははりょうりがじょうずです。', 'My mother is good at cooking.']),
-    k('旅', 4, ['trip', 'travel'], ['リョ'], ['たび'], ['旅行', 'りょこう', 'travel'], ['来月、京都へ旅行します。', 'らいげつ、きょうとへりょこうします。', 'Next month I will travel to Kyoto.'])
+    k('旅', 4, ['trip', 'travel'], ['リョ'], ['たび'], ['旅行', 'りょこう', 'travel'], ['来月、京都へ旅行します。', 'らいげつ、きょうとへりょこうします。', 'Next month I will travel to Kyoto.']),
+    k('一', 5, ['one'], ['イチ', 'イツ'], ['ひとつ'], ['一つ', 'ひとつ', 'one (thing)'], ['りんごを一つください。', 'りんごをひとつください。', 'One apple, please.']),
+    k('二', 5, ['two'], ['ニ'], ['ふたつ'], ['二人', 'ふたり', 'two people'], ['二人で映画を見ました。', 'ふたりでえいがをみました。', 'The two of us watched a movie.']),
+    k('三', 5, ['three'], ['サン'], ['みっつ'], ['三つ', 'みっつ', 'three (things)'], ['卵を三つ使います。', 'たまごをみっつつかいます。', 'I will use three eggs.']),
+    k('四', 5, ['four'], ['シ'], ['よん', 'よっつ'], ['四月', 'しがつ', 'April'], ['日本の学校は四月に始まります。', 'にほんのがっこうはしがつにはじまります。', 'Japanese schools start in April.']),
+    k('五', 5, ['five'], ['ゴ'], ['いつつ'], ['五分', 'ごふん', 'five minutes'], ['あと五分待ってください。', 'あとごふんまってください。', 'Please wait five more minutes.']),
+    k('六', 5, ['six'], ['ロク'], ['むっつ'], ['六時', 'ろくじ', 'six o\'clock'], ['毎朝六時に起きます。', 'まいあさろくじにおきます。', 'I get up at six every morning.']),
+    k('七', 5, ['seven'], ['シチ'], ['なな', 'ななつ'], ['七時', 'しちじ', 'seven o\'clock'], ['七時に晩ご飯を食べます。', 'しちじにばんごはんをたべます。', 'I eat dinner at seven.']),
+    k('八', 5, ['eight'], ['ハチ'], ['やっつ'], ['八百屋', 'やおや', 'greengrocer'], ['八百屋で野菜を買います。', 'やおやでやさいをかいます。', 'I buy vegetables at the greengrocer.']),
+    k('九', 5, ['nine'], ['キュウ', 'ク'], ['ここのつ'], ['九時', 'くじ', 'nine o\'clock'], ['会社は九時に始まります。', 'かいしゃはくじにはじまります。', 'Work starts at nine.']),
+    k('十', 5, ['ten'], ['ジュウ'], ['とお'], ['十分', 'じゅうぶん', 'enough'], ['時間は十分あります。', 'じかんはじゅうぶんあります。', 'There is enough time.']),
+    k('百', 5, ['hundred'], ['ヒャク'], [], ['百円', 'ひゃくえん', '100 yen'], ['このペンは百円です。', 'このペンはひゃくえんです。', 'This pen is 100 yen.']),
+    k('千', 5, ['thousand'], ['セン'], ['ち'], ['千円', 'せんえん', '1,000 yen'], ['千円を貸してください。', 'せんえんをかしてください。', 'Please lend me 1,000 yen.']),
+    k('万', 5, ['ten thousand'], ['マン', 'バン'], [], ['一万円', 'いちまんえん', '10,000 yen'], ['この靴は一万円でした。', 'このくつはいちまんえんでした。', 'These shoes were 10,000 yen.']),
+    k('円', 5, ['yen', 'circle'], ['エン'], ['まるい'], ['円', 'えん', 'yen'], ['ドルを円にかえます。', 'ドルをえんにかえます。', 'I will change dollars into yen.']),
+    k('年', 5, ['year'], ['ネン'], ['とし'], ['今年', 'ことし', 'this year'], ['今年は日本へ行きたいです。', 'ことしはにほんへいきたいです。', 'I want to go to Japan this year.']),
+    k('時', 5, ['time', 'hour'], ['ジ'], ['とき'], ['時間', 'じかん', 'time'], ['今日は時間がありません。', 'きょうはじかんがありません。', 'I have no time today.']),
+    k('分', 5, ['minute', 'part', 'understand'], ['ブン', 'フン', 'プン'], ['わける'], ['自分', 'じぶん', 'oneself'], ['自分で料理します。', 'じぶんでりょうりします。', 'I cook by myself.']),
+    k('半', 5, ['half'], ['ハン'], ['なかば'], ['半分', 'はんぶん', 'half'], ['ケーキを半分食べました。', 'ケーキをはんぶんたべました。', 'I ate half of the cake.']),
+    k('午', 5, ['noon'], ['ゴ'], [], ['午後', 'ごご', 'afternoon'], ['午後は図書館にいます。', 'ごごはとしょかんにいます。', 'I will be at the library in the afternoon.']),
+    k('前', 5, ['before', 'front'], ['ゼン'], ['まえ'], ['名前', 'なまえ', 'name'], ['ここに名前を書いてください。', 'ここになまえをかいてください。', 'Please write your name here.']),
+    k('後', 5, ['after', 'behind'], ['ゴ', 'コウ'], ['あと', 'うしろ'], ['後で', 'あとで', 'later'], ['後で電話します。', 'あとででんわします。', 'I will call you later.']),
+    k('上', 5, ['above', 'up'], ['ジョウ'], ['うえ', 'あがる'], ['上手', 'じょうず', 'skilled'], ['姉は歌が上手です。', 'あねはうたがじょうずです。', 'My older sister is good at singing.']),
+    k('下', 5, ['below', 'down'], ['カ', 'ゲ'], ['した', 'さがる'], ['地下鉄', 'ちかてつ', 'subway'], ['地下鉄で学校へ行きます。', 'ちかてつでがっこうへいきます。', 'I go to school by subway.']),
+    k('中', 5, ['inside', 'middle'], ['チュウ'], ['なか'], ['中国', 'ちゅうごく', 'China'], ['友達は中国から来ました。', 'ともだちはちゅうごくからきました。', 'My friend came from China.']),
+    k('外', 5, ['outside'], ['ガイ', 'ゲ'], ['そと', 'ほか'], ['外国', 'がいこく', 'foreign country'], ['外国に住んでみたいです。', 'がいこくにすんでみたいです。', 'I want to try living abroad.']),
+    k('左', 5, ['left'], ['サ'], ['ひだり'], ['左', 'ひだり', 'left'], ['次の角を左に曲がってください。', 'つぎのかどをひだりにまがってください。', 'Please turn left at the next corner.']),
+    k('右', 5, ['right'], ['ウ', 'ユウ'], ['みぎ'], ['右', 'みぎ', 'right'], ['銀行は駅の右にあります。', 'ぎんこうはえきのみぎにあります。', 'The bank is to the right of the station.']),
+    k('北', 5, ['north'], ['ホク'], ['きた'], ['北海道', 'ほっかいどう', 'Hokkaido'], ['冬の北海道はとても寒いです。', 'ふゆのほっかいどうはとてもさむいです。', 'Hokkaido is very cold in winter.']),
+    k('南', 5, ['south'], ['ナン'], ['みなみ'], ['南', 'みなみ', 'south'], ['鳥は冬に南へ飛びます。', 'とりはふゆにみなみへとびます。', 'Birds fly south in winter.']),
+    k('東', 5, ['east'], ['トウ'], ['ひがし'], ['東京', 'とうきょう', 'Tokyo'], ['兄は東京で働いています。', 'あにはとうきょうではたらいています。', 'My older brother works in Tokyo.']),
+    k('西', 5, ['west'], ['セイ', 'サイ'], ['にし'], ['西', 'にし', 'west'], ['太陽は西に沈みます。', 'たいようはにしにしずみます。', 'The sun sets in the west.']),
+    k('先', 5, ['ahead', 'previous'], ['セン'], ['さき'], ['先週', 'せんしゅう', 'last week'], ['先週、京都へ行きました。', 'せんしゅう、きょうとへいきました。', 'I went to Kyoto last week.']),
+    k('生', 5, ['life', 'birth'], ['セイ', 'ショウ'], ['いきる', 'うまれる', 'なま'], ['学生', 'がくせい', 'student'], ['私は大学の学生です。', 'わたしはだいがくのがくせいです。', 'I am a university student.']),
+    k('学', 5, ['study', 'learning'], ['ガク'], ['まなぶ'], ['学校', 'がっこう', 'school'], ['学校は八時半からです。', 'がっこうははちじはんからです。', 'School starts at half past eight.']),
+    k('校', 5, ['school'], ['コウ'], [], ['高校', 'こうこう', 'high school'], ['弟は高校に入りました。', 'おとうとはこうこうにはいりました。', 'My younger brother entered high school.']),
+    k('本', 5, ['book', 'origin'], ['ホン'], ['もと'], ['本', 'ほん', 'book'], ['寝る前に本を読みます。', 'ねるまえにほんをよみます。', 'I read a book before going to bed.']),
+    k('友', 5, ['friend'], ['ユウ'], ['とも'], ['友達', 'ともだち', 'friend'], ['友達と公園で遊びました。', 'ともだちとこうえんであそびました。', 'I played in the park with my friend.']),
+    k('父', 5, ['father'], ['フ'], ['ちち'], ['お父さん', 'おとうさん', 'father'], ['お父さんはお元気ですか。', 'おとうさんはおげんきですか。', 'Is your father well?']),
+    k('母', 5, ['mother'], ['ボ'], ['はは'], ['お母さん', 'おかあさん', 'mother'], ['お母さんによろしくお伝えください。', 'おかあさんによろしくおつたえください。', 'Please give my regards to your mother.']),
+    k('子', 5, ['child'], ['シ', 'ス'], ['こ'], ['子供', 'こども', 'child'], ['子供が公園で走っています。', 'こどもがこうえんではしっています。', 'A child is running in the park.']),
+    k('女', 5, ['woman'], ['ジョ'], ['おんな'], ['女の人', 'おんなのひと', 'woman'], ['あの女の人は先生です。', 'あのおんなのひとはせんせいです。', 'That woman is a teacher.']),
+    k('男', 5, ['man'], ['ダン', 'ナン'], ['おとこ'], ['男の子', 'おとこのこ', 'boy'], ['男の子が本を読んでいます。', 'おとこのこがほんをよんでいます。', 'A boy is reading a book.']),
+    k('名', 5, ['name'], ['メイ', 'ミョウ'], ['な'], ['有名', 'ゆうめい', 'famous'], ['京都はお寺で有名です。', 'きょうとはおてらでゆうめいです。', 'Kyoto is famous for its temples.']),
+    k('国', 5, ['country'], ['コク'], ['くに'], ['国', 'くに', 'country'], ['お国はどちらですか。', 'おくにはどちらですか。', 'Which country are you from?']),
+    k('何', 5, ['what'], ['カ'], ['なに', 'なん'], ['何', 'なに', 'what'], ['週末は何をしますか。', 'しゅうまつはなにをしますか。', 'What will you do on the weekend?']),
+    k('今', 5, ['now'], ['コン', 'キン'], ['いま'], ['今日', 'きょう', 'today'], ['今日はいい天気ですね。', 'きょうはいいてんきですね。', 'The weather is nice today.']),
+    k('毎', 5, ['every'], ['マイ'], [], ['毎日', 'まいにち', 'every day'], ['毎日日本語を勉強しています。', 'まいにちにほんごをべんきょうしています。', 'I study Japanese every day.']),
+    k('週', 5, ['week'], ['シュウ'], [], ['来週', 'らいしゅう', 'next week'], ['来週テストがあります。', 'らいしゅうテストがあります。', 'There is a test next week.']),
+    k('間', 5, ['interval', 'between'], ['カン', 'ケン'], ['あいだ', 'ま'], ['一週間', 'いっしゅうかん', 'one week'], ['一週間旅行しました。', 'いっしゅうかんりょこうしました。', 'I traveled for a week.']),
+    k('行', 5, ['go'], ['コウ', 'ギョウ'], ['いく', 'おこなう'], ['銀行', 'ぎんこう', 'bank'], ['銀行はどこですか。', 'ぎんこうはどこですか。', 'Where is the bank?'])
   ];
+
+  kanji.sort((a, b) => b.level - a.level); // N5 first: new cards are taught in this order
 
   const api = { kanji };
   if (typeof window !== 'undefined') window.NekoKanjiData = api;

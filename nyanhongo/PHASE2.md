@@ -12,7 +12,7 @@ Covers Kanji Cards, Vocabulary and Daily Challenge. Plain HTML/CSS/JS, no build 
 ## Data shapes
 
 ```js
-// kanji-data-n5.js / kanji-data-n4.js (id = the character)
+// kanji-data.js (id = the character)
 { id:'日', level:5, meanings:['day','sun'], on:['ニチ','ジツ'], kun:['ひ','か'],
   word:{ jp:'日曜日', kana:'にちようび', en:'Sunday' },
   sentence:{ jp:'日曜日に休みます。', kana:'にちようびにやすみます。', en:'I rest on Sunday.' } }
@@ -44,8 +44,7 @@ data.daily = null | { date:'YYYY-MM-DD', ids:[...], answers:{ id:true|false }, d
 | File | Purpose |
 |---|---|
 | `js/review.js` | Spaced review (done) |
-| `js/kanji-data.js` | 20 sample kanji (done) |
-| `js/kanji-data-n5.js`, `js/kanji-data-n4.js` | 300 kanji (about 100 + 200); replace the sample |
+| `js/kanji-data.js` | 300 kanji |
 | `js/kanji.js` | Kanji tab: home, filters, search, flip cards, review, results (done) |
 | `js/vocab-data.js`, `js/vocab.js` | Words and the Vocabulary tab |
 | `js/daily-set.js` | Pure date-seeded question picker |
@@ -59,7 +58,7 @@ data.daily = null | { date:'YYYY-MM-DD', ids:[...], answers:{ id:true|false }, d
 ```
 storage, gamification, review, quiz-engine, kana-keyboard,
 grammar-data, particle-data, conjugation, verb-data,
-kanji-data (later kanji-data-n5, kanji-data-n4), vocab-data, daily-set, quiz-view,
+kanji-data, vocab-data, daily-set, quiz-view,
 app,
 grammar, particles, verbs, kanji, vocab, daily
 ```
@@ -80,7 +79,8 @@ Data and pure logic come before `app.js`, which renders immediately. Tab modules
 Run with `node js/<name>-tests.js`. Same small `t()` harness as the existing tests, no dependencies, expected values typed by hand.
 
 - `review-tests.js`: intervals, early review, wrong answer, month and year rollover, queue order. Also the saved data: a version 1 fixture (`js/fixtures/progress-v1.json`) goes through load and import and keeps XP, streak, particle and verb stats; bad entries are handled; a newer version is rejected; the backup is written (with a stub `localStorage`).
-- `content-tests.js`: unique ids, 300 kanji, required fields, readings are kana only, each example word contains its kanji, each sentence contains the word or kanji, vocab topics are known, enough distinct wrong choices.
+- `kanji-data-tests.js`: unique ids, 300 kanji, required fields, readings are kana and fit the writing, each word and sentence contains its kanji.
+- `vocab-data-tests.js` (step 4): unique ids, required fields, known topics, enough distinct wrong choices.
 - `daily-tests.js`: same date gives the same set, different dates differ, the requested mix, no duplicates.
 - Manual browser pass after each step: desktop and 360px width, keyboard only, reload mid-quiz, import a version 1 export.
 
@@ -100,13 +100,18 @@ Run with `node js/<name>-tests.js`. Same small `t()` harness as the existing tes
 - [x] "Kanji known" uses the real total instead of a hard-coded 300
 - [x] Sample data checks in `content-tests.js`; browser pass at 1280, 390 and 360px
 
-### 3. Kanji content
-- [ ] Extend `content-tests.js` first (it now checks the 20 samples)
-- [ ] N5 file, then N4 file in batches of about 50, running tests after each
-- [ ] Remove `kanji-data.js`; you spot-check readings and sentences
+### 3. Kanji content (300 kanji in `kanji-data.js`, N5 first)
+- [x] `kanji-data-tests.js`: duplicates, missing fields, examples contain the kanji, readings fit the writing
+- [x] Batch 1: 70 kanji (numbers, time, position, people)
+- [ ] Batch 2: 120 kanji (everyday actions and nature)
+- [ ] Batch 3: 170 kanji (thought, work, movement)
+- [ ] Batch 4: 220 kanji (school, places, body, people)
+- [ ] Batch 5: 270 kanji (seasons, weather, things)
+- [ ] Batch 6: 300 kanji (adjectives and more verbs)
+- [ ] You check the unsure entries in `KANJI-REVIEW.md` and spot-check the rest
 
 ### 4. Vocabulary
-- [ ] `vocab-data.js` with topics; extend the content tests
+- [ ] `vocab-data.js` with topics; add `vocab-data-tests.js`
 - [ ] `vocab.js`: topic list, search, bookmarks
 - [ ] Four modes: flashcards, Japanese to English choice, English to Japanese choice, type the reading (on-screen keyboard)
 - [ ] Review records, XP and stats as for kanji
