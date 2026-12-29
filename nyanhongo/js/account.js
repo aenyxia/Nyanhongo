@@ -6,7 +6,7 @@
   const auth = NekoAuth.createAuth({ url: NekoConfig.supabaseUrl, key: NekoConfig.supabaseKey, storage, fetch: (u, o) => fetch(u, o) });
 
   let st = { mode: 'login', email: '', busy: false, error: '', info: '' };
-  // Only redraw while this tab is open, so a slow reply never interrupts a quiz.
+  // Only redraw while the form is on screen, so a slow reply never interrupts a quiz.
   const redraw = () => { if (document.getElementById('account')) NekoApp.render(); };
 
   const SETUP = {
@@ -35,7 +35,27 @@
         </form>`;
     }
     const msg = (st.error ? `<div class="fb no" role="alert">${E(st.error)}</div>` : '') + (st.info ? `<div class="fb ok" role="status">${E(st.info)}</div>` : '');
-    return `<div class="panel" id="account" style="max-width:460px"><h2 style="margin-bottom:12px">Account</h2>${inner}${msg}</div>`;
+    const title = user ? 'Account' : st.mode === 'register' ? 'Create your account' : 'Welcome back';
+    return `<div class="panel" id="account" style="max-width:460px"><h2 style="margin-bottom:12px">${title}</h2>${inner}${msg}</div>`;
+  }
+
+  // The first screen for anyone who is not logged in: what the app offers, and the form.
+  function landing(themeSwitch) {
+    const count = list => list.length;
+    const features = [
+      ['文', 'Grammar', count(NekoGrammarData.lessons) + ' patterns with examples and quizzes'],
+      ['は', 'Particles', count(NekoParticleData.questions) + ' questions, each one explained'],
+      ['動', 'Verb Lab', 'Practise conjugating verbs'],
+      ['漢', 'Kanji', count(NekoKanjiData.kanji) + ' cards with spaced review'],
+      ['語', 'Vocabulary', count(NekoVocabData.words) + ' everyday words by topic'],
+      ['毎', 'Daily Challenge', 'Ten mixed questions every day']
+    ].map(([jp, name, desc]) => `<li><span class="ic jp" aria-hidden="true">${jp}</span><div><b>${name}</b><span>${desc}</span></div></li>`).join('');
+    return `<div class="land">
+      <section class="land-hero"><img src="images/logo.png" alt="NyanHongo">
+        <h1>Learn Japanese, a little every day</h1>
+        <p>Friendly practice for grammar, particles, verbs, kanji and words. Create a free account to start.</p>
+        <ul>${features}</ul></section>
+      <section class="land-side">${themeSwitch}${view()}</section></div>`;
   }
 
   async function submit() {
@@ -68,7 +88,8 @@
       if (typed) st.email = typed.value;
       st.mode = b.dataset.v; return redraw();
     }
-    await auth.signOut(); st.mode = 'login'; redraw();
+    await auth.signOut();
+    location.reload(); // back to the landing page, with nothing left over from the last visit
   });
 
   // The email confirmation link comes back with tokens in the address. Remove them and ask for a login.
@@ -76,9 +97,11 @@
     const failed = location.hash.includes('error_description=');
     history.replaceState(null, '', location.pathname + location.search);
     // Fixed wording: text taken from the address could be anything a link's author chose.
-    NekoApp.toast(failed ? 'That link did not work. Try logging in, or register again.' : 'Email confirmed. Open Account to log in.', failed ? 'err' : 'win');
+    NekoApp.toast(failed ? 'That link did not work. Try logging in, or register again.' : 'Email confirmed. You can log in now.', failed ? 'err' : 'win');
   }
-  auth.restore().then(redraw);
-
-  window.NekoAccount = { view };
+  window.NekoAccount = { view, landing, user: auth.user };
+  NekoApp.render();
+  // An expired login that the server rejects goes back to the landing page.
+  const wasLoggedIn = !!auth.user();
+  auth.restore().then(() => { if (wasLoggedIn && !auth.user()) location.reload(); });
 })();

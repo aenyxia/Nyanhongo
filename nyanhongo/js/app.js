@@ -63,6 +63,9 @@
   const isDark = () => data.profile.theme ? data.profile.theme === 'dark' : systemDark.matches;
   systemDark.addEventListener('change', () => { if (!data.profile.theme) render(); });
 
+  const themeSwitch = () => `<button type="button" class="switch" id="themeSwitch" role="switch" aria-checked="${isDark()}" data-act="theme">
+          <span class="track" aria-hidden="true"><span class="knob">${isDark() ? '☾' : '☀'}</span></span>Dark mode</button>`;
+
   // ---------- chrome ----------
   function renderNav() {
     $('#nav').innerHTML = NAV.map(([id, label, jp]) =>
@@ -80,8 +83,7 @@
         <div class="chip"><small>Streak</small>${days(streak)}</div>
         <div class="lvl" title="${lv.toNext} XP to level ${lv.level + 1}"><div class="xpbar"><i style="width:${lv.pct}%"></i></div>${lv.toNext} XP to Level ${lv.level + 1}</div>
         <button class="btn ghost" data-go="settings">Profile</button>
-        <button type="button" class="switch" id="themeSwitch" role="switch" aria-checked="${isDark()}" data-act="theme">
-          <span class="track" aria-hidden="true"><span class="knob">${isDark() ? '☾' : '☀'}</span></span>Dark mode</button>
+        ${themeSwitch()}
       </div>`;
   }
 
@@ -175,6 +177,11 @@
     document.body.classList.toggle('no-anim', !data.profile.animations);
     document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';
     document.title = APP_NAME;
+    // Nobody sees the lessons without logging in: the landing page replaces the whole app.
+    const locked = !NekoAccount.user();
+    document.body.classList.toggle('gated', locked);
+    $('#landing').innerHTML = locked ? NekoAccount.landing(themeSwitch()) : '';
+    if (locked) { $('#nav').innerHTML = $('#topbar').innerHTML = $('#view').innerHTML = ''; return; }
     renderNav(); renderTopbar();
     $('#view').innerHTML = VIEWS[view]();
   }
@@ -246,6 +253,5 @@
 
   // Small API that tab modules (like grammar.js) use.
   window.NekoApp = { render, mutate, toast, esc, data: () => data };
-
-  render();
+  // account.js, the last script, draws the first screen once it knows whether someone is logged in.
 })();

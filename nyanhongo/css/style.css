@@ -115,6 +115,29 @@ dialog::backdrop{background:rgba(41,37,54,.45)}
 .toast.err{background:var(--error)}
 .toast.win{background:var(--primary)}
 
+/* Landing page: shown instead of the app until someone logs in */
+body.gated .shell{display:none}
+.land{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.1fr 1fr;background:var(--surface);border-radius:36px;box-shadow:var(--shadow);overflow:hidden;min-height:calc(100vh - 48px)}
+.land-hero{background:var(--sidebar);color:#fff;padding:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+.land-hero img{width:100%;max-width:240px;height:auto}
+.land-hero h1{font-size:2rem;line-height:1.25}
+.land-hero p{margin:0;max-width:420px;line-height:1.6}
+.land-hero ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:left;width:100%;max-width:480px}
+.land-hero li{display:flex;gap:10px;align-items:flex-start;font-size:.85rem}
+.land-hero li b{display:block;font-size:.95rem}
+.land-hero .ic{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.land-side{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:32px;min-width:0}
+.land-side .switch{align-self:flex-end}
+.land-side .panel{width:100%}
+.land-side .field input{max-width:none}
+@media (max-width:860px){
+  .land{grid-template-columns:1fr;border-radius:26px}
+  .land-side{order:-1;padding:18px} /* on a phone the form comes first */
+  .land-hero{padding:28px 18px}
+  .land-hero h1{font-size:1.5rem}
+  .land-hero ul{grid-template-columns:1fr}
+}
+
 /* Motion */
 @keyframes float{50%{transform:translateY(-5px)}}
 @keyframes pop{from{transform:scale(.8);opacity:0}}
