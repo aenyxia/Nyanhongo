@@ -8,7 +8,6 @@
 
   const problems = NekoQuiz.validate(Q);
   if (problems.length) console.warn('Grammar data problems:', problems);
-  else console.info('Grammar data OK: ' + L.length + ' patterns, ' + Q.length + ' questions.');
 
   const show = () => { NekoApp.render(); window.scrollTo(0, 0); };
 

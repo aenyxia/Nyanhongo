@@ -9,7 +9,7 @@ const readingFits = (jp, reading) => new RegExp('^' + jp.split(/([\p{Script=Han}
 const topics = V.topics.map(x => x[0]), W = V.words;
 
 t('the eight topics', topics.join() === 'food,travel,school,work,home,time,health,weather');
-topics.forEach(id => t(id + ': 25 words (found ' + W.filter(w => w.topic === id).length + ')', W.filter(w => w.topic === id).length === 25));
+topics.forEach(id => t(id + ': 50 words (found ' + W.filter(w => w.topic === id).length + ')', W.filter(w => w.topic === id).length === 50));
 ['id', 'word', 'en'].forEach(f => { const seen = new Set(); W.forEach(w => { t('duplicate ' + f + ': ' + w[f], !seen.has(w[f])); seen.add(w[f]); }); });
 const examples = new Set();
 W.forEach(w => { t(w.id + ': duplicate example', !examples.has(w.example.jp)); examples.add(w.example.jp); });

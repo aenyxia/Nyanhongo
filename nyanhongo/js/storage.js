@@ -33,19 +33,50 @@
   const records = map => Object.fromEntries(Object.entries(isObject(map) ? map : {})
     .filter(([, r]) => isObject(r)).map(([id, r]) => [id, review().normalize(r)]));
 
+  // Saved and imported data is untrusted: much of it is drawn into the page, so every value is rebuilt
+  // with the expected type. A number can never arrive as text that contains HTML.
+  const num = (v, fallback = 0) => Number.isFinite(v) && v >= 0 ? v : fallback;
+  const between = (v, min, max, fallback) => Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+  const text = (v, max = 200) => typeof v === 'string' ? v.slice(0, max) : '';
+  const day = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+  const bool = (v, fallback) => typeof v === 'boolean' ? v : fallback;
+  const obj = v => isObject(v) ? v : {};
+  // Rebuild a lookup table, leaving out keys that would reach Object's internals.
+  const table = (map, fn, keep = () => true) => Object.fromEntries(Object.entries(obj(map))
+    .filter(([k, v]) => !(k in Object.prototype) && keep(k, v)).map(([k, v]) => [k, fn(v)]));
+  const MODULES = ['grammar', 'particles', 'verbs', 'kanji', 'vocab', 'daily'];
+
   // Fills in anything an older save is missing. Version 1 to 2 only adds fields.
   function migrate(d) {
-    const base = defaults();
-    const out = Object.assign(base, d);
-    out.profile = Object.assign(base.profile, d.profile || {});
-    out.streak = Object.assign(base.streak, d.streak || {});
-    out.particles = { stats: (d.particles && d.particles.stats) || {}, mistakes: (d.particles && d.particles.mistakes) || {} };
-    out.verbs = { stats: (d.verbs && d.verbs.stats) || {}, mistakes: (d.verbs && d.verbs.mistakes) || {} };
+    const out = defaults(), p = obj(d.profile), st = obj(d.streak);
+    out.profile = {
+      name: text(p.name, 24) || out.profile.name,
+      dailyGoal: between(p.dailyGoal, 10, 1000, out.profile.dailyGoal),
+      sessionLength: between(p.sessionLength, 5, 50, out.profile.sessionLength),
+      sound: bool(p.sound, true), animations: bool(p.animations, true), furigana: bool(p.furigana, true)
+    };
+    out.xp = num(d.xp);
+    out.xpLog = (Array.isArray(d.xpLog) ? d.xpLog : []).filter(isObject).slice(-500)
+      .map(x => ({ id: text(x.id), amount: num(x.amount), reason: text(x.reason), date: text(x.date, 40) }));
+    out.claimed = table(d.claimed, () => true, (k, v) => !!v);
+    out.streak = { current: num(st.current), best: num(st.best), lastDate: day(st.lastDate) };
+    out.activity = table(d.activity, r => {
+      const x = obj(r);
+      return { questions: num(x.questions), correct: num(x.correct), sessions: num(x.sessions), xp: num(x.xp), mods: table(x.mods, () => true) };
+    }, k => !!day(k));
+    out.modules = table(d.modules, m => ({ answered: num(obj(m).answered), correct: num(obj(m).correct), sessions: num(obj(m).sessions) }));
+    const tracked = group => ({
+      stats: table(obj(group).stats, x => ({ seen: num(obj(x).seen), correct: num(obj(x).correct) })),
+      mistakes: table(obj(group).mistakes, x => ({ count: num(obj(x).count), last: day(obj(x).last) }))
+    });
+    out.particles = tracked(d.particles);
+    out.verbs = tracked(d.verbs);
     out.kanji = records(d.kanji);
     out.vocab = records(d.vocab);
-    out.daily = isObject(d.daily) ? d.daily : null;
-    out.app = 'nyanhongo';
-    out.version = VERSION;
+    const set = obj(d.daily);
+    out.daily = day(set.date) && Array.isArray(set.ids) && set.ids.every(x => typeof x === 'string')
+      ? { date: set.date, ids: set.ids.slice(0, 50), answers: table(set.answers, v => v === true), done: set.done === true } : null;
+    out.lastModule = MODULES.includes(d.lastModule) ? d.lastModule : null;
     return out;
   }
 

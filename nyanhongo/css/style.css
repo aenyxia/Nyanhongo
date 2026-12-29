@@ -81,7 +81,7 @@ select{font:inherit;border:1px solid var(--border);border-radius:99px;padding:6p
 
 /* Settings */
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;font-weight:700}
-.field input[type=text],.field input[type=number]{font:inherit;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-small);max-width:320px}
+.field input[type=text],.field input[type=number],.field input[type=email],.field input[type=password]{font:inherit;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-small);max-width:320px}
 .check{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .note{color:var(--text-secondary);font-size:.88rem}

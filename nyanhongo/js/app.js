@@ -17,7 +17,7 @@
   const NAV = [
     ['home', 'Home', '家'], ['grammar', 'Grammar', '文'], ['particles', 'Particles', 'は'], ['verbs', 'Verb Lab', '動'],
     ['kanji', 'Kanji Cards', '漢'], ['vocab', 'Vocabulary', '語'], ['daily', 'Daily Challenge', '毎'],
-    ['progress', 'Progress', '進'], ['settings', 'Settings', '設']
+    ['progress', 'Progress', '進'], ['account', 'Account', '人'], ['settings', 'Settings', '設']
   ];
   const PLAN = ['particles', 'grammar', 'verbs', 'kanji', 'vocab', 'daily'];
 
@@ -149,7 +149,7 @@
       <label class="check"><input type="checkbox" data-setting="animations" ${p.animations ? 'checked' : ''}>Animations</label>
       <label class="check"><input type="checkbox" data-setting="furigana" ${p.furigana ? 'checked' : ''}>Show furigana <span class="note">(readings for Japanese words and sentences)</span></label></div>
       <div class="panel"><h2 style="margin-bottom:8px">Your data</h2>
-      <p class="note">Everything is stored only in this browser. Nothing is sent anywhere.</p>
+      <p class="note">Your progress is stored only in this browser. If you log in, only your email and password go to Supabase, the login service.</p>
       <div class="row"><button class="btn primary" data-act="export">Export progress</button>
       <button class="btn ghost" data-act="import">Import progress</button>
       <button class="btn danger" data-act="reset">Reset progress</button></div></div></div>`;
@@ -160,7 +160,8 @@
   const VIEWS = {
     home: viewHome, progress: viewProgress, settings: viewSettings,
     grammar: () => NekoGrammar.view(), particles: () => NekoParticles.view(), verbs: () => NekoVerbs.view(),
-    kanji: () => NekoKanji.view(), vocab: () => NekoVocab.view(), daily: () => NekoDaily.view()
+    kanji: () => NekoKanji.view(), vocab: () => NekoVocab.view(), daily: () => NekoDaily.view(),
+    account: () => NekoAccount.view()
   };
   function render() {
     document.body.classList.toggle('no-anim', !data.profile.animations);
@@ -211,6 +212,7 @@
   $('#importFile').addEventListener('change', e => {
     const file = e.target.files[0];
     if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { e.target.value = ''; return toast('That file is too large to be a progress file.', 'err'); }
     const reader = new FileReader();
     reader.onload = () => {
       const r = S.importProgress(String(reader.result));

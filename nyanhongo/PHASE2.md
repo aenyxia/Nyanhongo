@@ -44,7 +44,7 @@ data.daily = null | { date:'YYYY-MM-DD', ids:[...], answers:{ id:true|false }, d
 | File | Purpose |
 |---|---|
 | `js/review.js` | Spaced review (done) |
-| `js/kanji-data.js` | 400 kanji: 300 around N5-N4, 100 N3 for business and computing |
+| `js/kanji-data.js` | 500 kanji: 300 around N5-N4, 200 N3 mostly for business and computing |
 | `js/kanji.js` | Kanji tab: home, filters, search, flip cards, review, results (done) |
 | `js/vocab-data.js`, `js/vocab.js` | Words and the Vocabulary tab |
 | `js/daily-set.js` | Pure date-seeded question picker |
@@ -79,7 +79,7 @@ Data and pure logic come before `app.js`, which renders immediately. Tab modules
 Run with `node js/<name>-tests.js`. Same small `t()` harness as the existing tests, no dependencies, expected values typed by hand.
 
 - `review-tests.js`: intervals, early review, wrong answer, month and year rollover, queue order. Also the saved data: a version 1 fixture (`js/fixtures/progress-v1.json`) goes through load and import and keeps XP, streak, particle and verb stats; bad entries are handled; a newer version is rejected; the backup is written (with a stub `localStorage`).
-- `kanji-data-tests.js`: unique ids, 400 kanji, required fields, readings are kana and fit the writing, each word and sentence contains its kanji.
+- `kanji-data-tests.js`: unique ids, 500 kanji, required fields, readings are kana and fit the writing, each word and sentence contains its kanji.
 - `vocab-data-tests.js` (step 4): unique ids, required fields, known topics, enough distinct wrong choices.
 - `daily-tests.js`: same date gives the same set and option order, different dates differ, the requested mix, no duplicates, bonus once per date.
 - `gamification-tests.js`: old reward keys are pruned.

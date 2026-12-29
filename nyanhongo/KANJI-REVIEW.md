@@ -1,6 +1,6 @@
 # Kanji entries to verify
 
-The 400 entries in `js/kanji-data.js` were written by Claude from memory. They have not been checked against a dictionary or an official JLPT list. The automated checks only cover structure: duplicates, missing fields, examples containing the kanji, and kana readings matching the written sentence. They cannot tell whether a reading of a kanji is correct.
+The 500 entries in `js/kanji-data.js` were written by Claude from memory. They have not been checked against a dictionary or an official JLPT list. The automated checks only cover structure: duplicates, missing fields, examples containing the kanji, and kana readings matching the written sentence. They cannot tell whether a reading of a kanji is correct.
 
 ## 1. A reading or wording to confirm
 
@@ -67,3 +67,7 @@ N3 membership is an estimate. 経, 対, 番 and 約 are often listed as N4; 削,
 | 当 | Example word 本当 does not show the "hit" meaning. |
 | 信 | Example word 信号 (signal) does not show the "trust" meaning. |
 | 番, 点, 表 | The computing sense in the sentence differs from the first meaning on the card. |
+
+## Later additions, not yet reviewed
+
+The last 100 N3 kanji, and the later vocabulary words, grammar patterns and particle questions, were also written from memory. Please treat all of them as unchecked.

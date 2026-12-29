@@ -1,0 +1,13 @@
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+# Personal documents
+*.docx
+*.pdf
+*[Rr]esume*
+# Local files
+screenshots/
+node_modules/
+nyanhongo/images/NyanHongo Sakura Study Mascot.png

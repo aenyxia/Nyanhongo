@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="js/guard.js"></script>
   <title>NyanHongo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -38,6 +41,8 @@
   <div id="toasts" role="status"></div>
 
   <!-- Load order matters. Rename these files freely, just update the names here. -->
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/gamification.js"></script>
   <script src="js/review.js"></script>
@@ -58,5 +63,6 @@
   <script src="js/kanji.js"></script>
   <script src="js/vocab.js"></script>
   <script src="js/daily.js"></script>
+  <script src="js/account.js"></script>
 </body>
 </html>

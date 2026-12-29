@@ -6,7 +6,6 @@
 
   const problems = NekoQuiz.validate(Q);
   if (problems.length) console.warn('Particle data problems:', problems);
-  else console.info('Particle data OK: ' + Q.length + ' questions.');
 
   const show = () => { NekoApp.render(); window.scrollTo(0, 0); };
   const missed = () => Object.keys(D().particles.mistakes).filter(id => Q.some(x => x.id === id));
