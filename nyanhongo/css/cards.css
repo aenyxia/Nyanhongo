@@ -1,17 +1,17 @@
 /* Kanji cards. Uses the variables from style.css. */
 .kj-levels,.kj-filters{margin:12px 0}
 .kj-queue{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.kj-queue span{background:#fff;border:1px solid var(--border);border-radius:var(--radius-small);padding:4px 10px;font-size:1.3rem}
+.kj-queue span{background:var(--field);border:1px solid var(--border);border-radius:var(--radius-small);padding:4px 10px;font-size:1.3rem}
 .kj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
-.kj-tile{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid var(--border);border-radius:var(--radius-medium);padding:10px 6px;color:var(--text-primary);min-width:0;transition:border-color .2s,transform .15s}
+.kj-tile{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--field);border:2px solid var(--border);border-radius:var(--radius-medium);padding:10px 6px;color:var(--text-primary);min-width:0;transition:border-color .2s,transform .15s}
 .kj-tile:hover{border-color:var(--primary);transform:translateY(-2px)}
 .kj-tile.due{border-color:var(--secondary)}
-.kj-tile.known{border-color:var(--success);background:#EEF9F1}
+.kj-tile.known{border-color:var(--success);background:var(--ok-bg)}
 .kj-char{font-size:2.2rem;font-weight:700;line-height:1.2}
 .kj-gloss{font-size:.8rem;font-weight:700}
 .kj-state{font-size:.7rem;color:var(--text-secondary);text-transform:capitalize}
 
-.kj-card{background:#fff;border:2px solid var(--border);border-radius:var(--radius-large);min-height:260px;display:grid;cursor:pointer;margin-bottom:14px}
+.kj-card{background:var(--field);border:2px solid var(--border);border-radius:var(--radius-large);min-height:260px;display:grid;cursor:pointer;margin-bottom:14px}
 .kj-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;animation:kj-flip .25s ease-out}
 @keyframes kj-flip{from{transform:rotateY(90deg)}}
 .kj-big{font-size:6.5rem;font-weight:700;line-height:1.15}

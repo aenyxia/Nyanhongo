@@ -24,5 +24,8 @@ t('settings are in range', d.profile.dailyGoal === 50 && d.profile.sessionLength
 t('bad dates, sets and modules are dropped', d.streak.lastDate === null && d.daily === null && d.lastModule === null && Object.keys(d.activity).length === 1);
 t('unknown fields and prototype keys are dropped', !('extra' in d) && d.polluted === undefined && ({}).polluted === undefined);
 
+const themed = theme => S.importProgress(JSON.stringify({ app: 'nyanhongo', version: 2, xp: 0, activity: {}, profile: { theme } })).data.profile.theme;
+t('only a real theme is kept', themed('dark') === 'dark' && themed('light') === 'light' && themed(bad) === undefined);
+
 console.log((fail ? fail + ' FAILED, ' : 'ALL PASSED: ') + pass + ' checks passed');
 if (fail) process.exitCode = 1;

@@ -57,6 +57,12 @@
     render();
   }
 
+  // ---------- theme ----------
+  // Until the switch is used, the app follows the device's own light or dark setting.
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => data.profile.theme ? data.profile.theme === 'dark' : systemDark.matches;
+  systemDark.addEventListener('change', () => { if (!data.profile.theme) render(); });
+
   // ---------- chrome ----------
   function renderNav() {
     $('#nav').innerHTML = NAV.map(([id, label, jp]) =>
@@ -74,6 +80,8 @@
         <div class="chip"><small>Streak</small>${days(streak)}</div>
         <div class="lvl" title="${lv.toNext} XP to level ${lv.level + 1}"><div class="xpbar"><i style="width:${lv.pct}%"></i></div>${lv.toNext} XP to Level ${lv.level + 1}</div>
         <button class="btn ghost" data-go="settings">Profile</button>
+        <button type="button" class="switch" id="themeSwitch" role="switch" aria-checked="${isDark()}" data-act="theme">
+          <span class="track" aria-hidden="true"><span class="knob">${isDark() ? '☾' : '☀'}</span></span>Dark mode</button>
       </div>`;
   }
 
@@ -165,6 +173,7 @@
   };
   function render() {
     document.body.classList.toggle('no-anim', !data.profile.animations);
+    document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';
     document.title = APP_NAME;
     renderNav(); renderTopbar();
     $('#view').innerHTML = VIEWS[view]();
@@ -184,7 +193,14 @@
 
     const act = e.target.closest('[data-act]');
     if (!act) return;
-    if (act.dataset.act === 'export') {
+    if (act.dataset.act === 'theme') {
+      data.profile.theme = isDark() ? 'light' : 'dark';
+      S.saveUserData(data);
+      // Change the colours and the switch only, so anything half typed on the page stays.
+      document.documentElement.dataset.theme = data.profile.theme;
+      act.setAttribute('aria-checked', isDark());
+      act.querySelector('.knob').textContent = isDark() ? '☾' : '☀';
+    } else if (act.dataset.act === 'export') {
       const url = URL.createObjectURL(new Blob([S.exportProgress(data)], { type: 'application/json' }));
       const a = Object.assign(document.createElement('a'), { href: url, download: 'nyanhongo-progress-' + G.dateKey() + '.json' });
       a.click(); URL.revokeObjectURL(url); toast('Progress exported');
