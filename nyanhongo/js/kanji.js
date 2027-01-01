@@ -1,5 +1,5 @@
 // Kanji tab UI. Content: kanji-data.js. Scheduling: review.js. Sessions: quiz-engine.js. Saved records: data.kanji.
-// Each card asks for the kanji's meaning (four choices). Only an answer changes saved progress; looking at a card does not.
+// Each card asks for the kanji's meaning, or for a reading in kana (four choices). Only an answer changes saved progress; looking at a card does not.
 (function () {
   const K = NekoKanjiData.kanji, R = NekoReview, G = NekoGame;
   const E = s => NekoApp.esc(s), D = () => NekoApp.data();
@@ -9,6 +9,7 @@
   let st = { screen: 'home', level: 'all', status: 'all', query: '', id: null, quiz: null };
 
   const rec = id => R.normalize(D().kanji[id]);
+  const kanaChoices = () => D().profile.kanjiChoices === 'kana';
   const inLevel = () => K.filter(k => st.level === 'all' || k.level === st.level);
   const dueIds = () => R.queue(inLevel().map(k => k.id), D().kanji, G.dateKey());
   const newIds = () => inLevel().filter(k => rec(k.id).box === 0).map(k => k.id);
@@ -50,7 +51,10 @@
     const all = inLevel(), due = dueIds(), fresh = newIds(), n = D().profile.sessionLength;
     const count = s => all.filter(k => rec(k.id).status === s).length;
     const chip = (group, v, label) => `<button class="chip-btn ${st[group] === v ? 'on' : ''}" data-kj="${group}" data-v="${v}" aria-pressed="${st[group] === v}">${label}</button>`;
-    return `<div class="panel"><h2>Kanji cards</h2><p class="note">Pick the meaning of each kanji from four choices. A card is "known" once it reaches the 14-day review level. Just looking at cards changes nothing.</p>
+    return `<div class="panel"><h2>Kanji cards</h2><p class="note">Pick the ${kanaChoices() ? 'reading' : 'meaning'} of each kanji from four choices. A card is "known" once it reaches the 14-day review level. Just looking at cards changes nothing.</p>
+        <div class="row kj-levels" role="group" aria-label="Answer choices"><b>Answer choices:</b>${[['en', 'English meaning'], ['kana', 'Hiragana / katakana']].map(([v, l]) => {
+          const on = (v === 'kana') === kanaChoices();
+          return `<button class="chip-btn ${on ? 'on' : ''}" data-kj="choices" data-v="${v}" aria-pressed="${on}">${l}</button>`; }).join('')}</div>
         <div class="row kj-levels">${LEVELS.map(([v, l]) => chip('level', v, l)).join('')}</div>
         <div class="chips"><span class="chip"><small>Known</small>${count('known')} / ${all.length}</span><span class="chip"><small>Learning</small>${count('learning')}</span><span class="chip"><small>New</small>${fresh.length}</span><span class="chip"><small>Due</small>${due.length}</span></div></div>
       <div class="sec-title"><h2>Due for review</h2><span>${due.length} card${due.length === 1 ? '' : 's'}</span></div>
@@ -71,12 +75,12 @@
   function quizHTML() {
     const z = st.quiz, s = z.s, q = s.questions[s.index], k = byId(q.id), n = s.questions.length, a = z.answered;
     const pct = Math.round((s.index + (a ? 1 : 0)) / n * 100);
-    const opts = q.options.map((o, i) => `<button class="opt ${a ? (o === q.answer ? 'right' : o === a.response ? 'wrong' : '') : ''}" data-kj="pick" data-i="${i}" ${a ? 'disabled' : ''}><b>${i + 1}</b><span>${E(o)}</span></button>`).join('');
+    const opts = q.options.map((o, i) => `<button class="opt ${a ? (o === q.answer ? 'right' : o === a.response ? 'wrong' : '') : ''}" data-kj="pick" data-i="${i}" ${a ? 'disabled' : ''}><b>${i + 1}</b><span class="${z.kana ? 'jp' : ''}">${E(o)}</span></button>`).join('');
     const fb = a ? `<div class="fb kj-fb ${a.correct ? 'ok' : 'no'}" role="status"><b>${a.correct ? 'Correct!' : 'Not quite.'}</b>${facts(k)}</div>
       <button class="btn primary" id="kjNext" data-kj="next">${s.index + 1 < n ? 'Next card' : 'See results'}</button>` : '';
     return `<div class="panel g-quiz" id="kjQuiz"><div class="row" style="justify-content:space-between"><b>Card ${s.index + 1} of ${n}</b><span class="tag">N${k.level}</span></div>
       <div class="mini-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-      <div class="kj-ask"><div class="jp kj-big">${k.id}</div><div class="note">What does this kanji mean?</div></div>
+      <div class="kj-ask"><div class="jp kj-big">${k.id}</div><div class="note">${z.kana ? 'How can this kanji be read?' : 'What does this kanji mean?'}</div></div>
       <div class="opts">${opts}</div>${fb}<div class="row" style="margin-top:12px"><button class="btn ghost" data-kj="back">Quit</button></div></div>`;
   }
   function resultHTML() {
@@ -97,9 +101,18 @@
     const others = K.filter(x => x.level === k.level && !x.meanings.some(m => k.meanings.includes(m))).map(x => x.meanings[0]);
     return { id, kind: 'mc', answer, options: [answer].concat(NekoQuiz.shuffle([...new Set(others)]).slice(0, 3)) };
   }
+  // One of the kanji's readings plus three from other kanji of the same level. On readings are written in
+  // katakana and kun in hiragana, so all four use the same script and the script can't give the answer away.
+  function readingQuestion(id) {
+    const k = byId(id), answer = NekoQuiz.shuffle(k.on.concat(k.kun))[0], type = k.on.includes(answer) ? 'on' : 'kun';
+    const taken = new Set(k.on.concat(k.kun).map(fold));
+    const others = K.filter(x => x.level === k.level).flatMap(x => x[type]).filter(r => !taken.has(fold(r)));
+    return { id, kind: 'mc', answer, options: [answer].concat(NekoQuiz.shuffle([...new Set(others)]).slice(0, 3)) };
+  }
   function start(mode, ids) {
     if (!ids.length) return NekoApp.toast('Nothing to review here yet.', 'err');
-    st.quiz = { mode, ids, s: NekoQuiz.createSession(ids.map(question), { keepOrder: true }), answered: null, xpStart: D().xp, xp: 0, done: false };
+    const kana = kanaChoices();
+    st.quiz = { mode, ids, kana, s: NekoQuiz.createSession(ids.map(kana ? readingQuestion : question), { keepOrder: true }), answered: null, xpStart: D().xp, xp: 0, done: false };
     st.screen = 'quiz'; show();
   }
   function answer(resp) {
@@ -141,6 +154,7 @@
     switch (b.dataset.kj) {
       case 'level': st.level = b.dataset.v === 'all' ? 'all' : Number(b.dataset.v); return NekoApp.render();
       case 'status': st.status = b.dataset.v; return NekoApp.render();
+      case 'choices': return NekoApp.mutate(() => { D().profile.kanjiChoices = b.dataset.v === 'kana' ? 'kana' : 'en'; });
       case 'open': st.id = b.dataset.id; st.screen = 'detail'; return show();
       case 'back': st.screen = 'home'; return show();
       case 'due': return start('due', dueIds().slice(0, n));

@@ -10,7 +10,7 @@
     particles: { label: 'Particle Practice', jp: 'は', color: 'var(--secondary)', dark: true, desc: 'Pick the right は, が, を, に, で…' },
     grammar:   { label: 'Grammar Practice', jp: '文', color: 'var(--primary)', dark: true, desc: 'JLPT N4 patterns with examples and quizzes.' },
     verbs:     { label: 'Verb Conjugation', jp: '動', color: 'var(--accent-blue)', desc: 'Godan, ichidan and irregular verbs.' },
-    kanji:     { label: 'Kanji Quiz', jp: '漢', color: 'var(--accent-yellow)', desc: 'Pick the meaning, then see readings and sentences.' },
+    kanji:     { label: 'Kanji Quiz', jp: '漢', color: 'var(--accent-yellow)', desc: 'Pick the meaning or reading, then see sentences.' },
     vocab:     { label: 'Vocabulary', jp: '語', color: 'var(--accent-green)', desc: 'Everyday words by topic.' },
     daily:     { label: 'Daily Challenge', jp: '毎', color: 'linear-gradient(135deg,var(--secondary),var(--primary))', dark: true, desc: 'A fresh mixed set every day.' }
   };

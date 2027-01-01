@@ -56,6 +56,7 @@
       sound: bool(p.sound, true), animations: bool(p.animations, true), furigana: bool(p.furigana, true)
     };
     if (p.theme === 'light' || p.theme === 'dark') out.profile.theme = p.theme; // unset: follow the device
+    if (p.kanjiChoices === 'kana') out.profile.kanjiChoices = 'kana';
     out.xp = num(d.xp);
     out.xpLog = (Array.isArray(d.xpLog) ? d.xpLog : []).filter(isObject).slice(-500)
       .map(x => ({ id: text(x.id), amount: num(x.amount), reason: text(x.reason), date: text(x.date, 40) }));
